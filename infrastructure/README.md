@@ -1,0 +1,3 @@
+# Infrastructure boundary
+
+No hosted resources or local application shell exist. Infrastructure authority is CLT-011, CLT-012, CLT-013 and CLT-019. Before creating configuration, select a commercial-permitted hosting plan, isolated local/dev/review/prod environments, PostgreSQL authority, secret storage, restore targets, CI least permissions, provider adapter boundaries and spend cap. Use synthetic data, versioned migrations, independent acceptance and founder approval. Never provision/deploy/migrate under CLT-GENESIS-002. This directory records boundary rather than implying managed infrastructure.

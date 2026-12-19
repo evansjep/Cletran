@@ -1,0 +1,3 @@
+# Contributing
+
+Read README, AGENTS.md and CLT-020/022/023. This public documentation repository does not imply a new open-source license or permission to redistribute third-party material. Confirm authorization with the maintainer before contributing. Cite dated evidence and label hypotheses. Start a focused branch from verified main; use substantive commits and local validation. Update affected docs/references, ADR status and revision history. Avoid confidential commercial data, customer records, provider credentials and copyrighted assets. Open draft PR with exact baseline, scope, validation, risk, approval and rollback; review independently, merge only with founder authorization. Do not deploy or spend. For security matters follow SECURITY.md.

@@ -1,0 +1,19 @@
+# Cletran engineering constitution
+
+Applies to humans, AI agents and automation in this repository. The founder mandate and accepted ADRs set scope; proposals are not permission. Recover current repository state, default/head SHA, branches/workflows, README, these instructions, nearest applicable governance docs, accepted decisions, active PRs and prior evidence before editing. Preserve functioning work and reconcile contradictions; ask or document blockers rather than inventing authority.
+
+## Architecture and integrity
+- Canonical repo evansjep/Cletran. Single canonical product taxonomy, PostgreSQL commerce ledger and identity authority if approved. Logical capabilities do not justify duplicate apps, databases or financial records. Follow CLT-006, CLT-011 and CLT-013; ADR before material drift.
+- No application scaffolding solely for progress. Strict types, typed validation at boundaries, simple modules, small cohesive changes; measure before optimizing. Pin supported dependencies/lockfiles, verify licensing and vulnerability exposure. No unnecessary dependencies.
+- Inventory reservations/movements and payment/refund commands are transactional, unique/idempotent and audited. Never accept client authority over price, stock, paid state or refunds. Use integer minor units/currency; no negative available stock or refund over capture. Preserve immutable commercial snapshots and auditable reversals. Verify PSP signature/reference/amount/currency and reconcile settlement; simulate failures/concurrency.
+- Authentication and authorization deny-by-default, explicit role scope, RLS/grants and server checks, MFA/least privilege for staff, no service keys in clients. Protect PII, redact logs, avoid production data in tests/previews. Private supplier/financial data belongs outside public Git. No hardcoded secrets, confidential data, credentials in chat, or unsafe CI. Rotate/revoke if exposed; report privately.
+- Version migrations, test on synthetic isolated environments, review constraints/RLS/restore and forward fix. No destructive migrations without separate authorization. Never connect/provision hosted or production data without explicit scope. Document security, privacy, incidents and backup/restore.
+
+## Execution
+1. Verify access, exact baseline, scope and existing files. Read docs/decisions/CLT-022.md, docs/governance/CLT-020.md, docs/governance/CLT-023.md. Plan and classify data.
+2. Work only on a scoped branch; no direct main, artificial commit activity, unapproved force push or settings changes. Meaningful logical commits; document evidence and date; no fabricated test results.
+3. Test appropriate lint/type/unit/integration/RLS/concurrency/e2e/accessibility/performance and secret/dependency scanning for implemented scope. For docs run the included validator; don't call it runtime acceptance. Record commands, result, limitations, exact candidate SHA. Correct failed tests, report unrun checks.
+4. Draft PR with base/head, scope, rationale, docs, tests, risk, decisions/approvals and rollback. No self-review as independent; request a separate authorized reviewer. No merge without explicit founder permission. Deployment, spending, legal filing, product purchase, production migration, supplier contract and external release each require separate authority.
+5. Completion only with evidence; gates PASS/FAIL/BLOCKED. Flag incomplete, preserve gate blockers and avoid claims of commercial readiness. Update links/sources, ADR/revision and work package status. Rollback by non-destructive correction/revert and review.
+
+Agents must never silently change authority, bypass approval, fabricate market claims/user data/test results, or expose private annex. Stop for material uncertainty, legal/safety issue or missing approval. Security issue reporting in SECURITY.md; contribution process in CONTRIBUTING.md.
