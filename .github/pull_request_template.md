@@ -1,0 +1,11 @@
+## Scope and executive summary
+- Baseline SHA / branch:
+- Candidate SHA:
+- Authorized scope and files:
+- Decisions / affected CLT documents:
+- Evidence and validation commands/results:
+- Data classification and security review:
+- Risks, limitations and rollback/remediation:
+- Independent review required against exact candidate:
+- Founder authorization required (merge not implied):
+- Next mandate:
