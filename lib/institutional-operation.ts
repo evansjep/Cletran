@@ -1,5 +1,5 @@
 import {uuidPattern} from "./commerce-read.ts";
-export const appointmentRoles=["catalogue_editor","catalogue_reviewer","catalogue_publisher","pricing_officer","procurement_officer","procurement_approver","warehouse_operator","qa_officer","fulfillment_operator","care_agent","finance_officer","finance_approver","auditor"] as const;
+export const appointmentRoles=["catalogue_editor","catalogue_reviewer","catalogue_publisher","pricing_officer","procurement_officer","procurement_approver","warehouse_operator","qa_officer","fulfillment_operator","care_agent","finance_officer","finance_approver","auditor","business_quote_editor","business_quote_approver"] as const;
 export function parseInstitutionalCommand(form:FormData){
  const get=(k:string)=>{const v=form.get(k);return typeof v==="string"?v.trim():""};
  const operation=get("operation"),request_key=get("request_key"),reason=get("reason"),subject=get("subject"),target=get("target"),evidence=get("evidence");
