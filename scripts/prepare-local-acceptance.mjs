@@ -149,6 +149,7 @@ assert.ok((await anon.from("product_specifications").select("source_ref")).error
 const staffId=await make("api-staff@example.invalid"),staff=await user("api-staff@example.invalid");
 await ok(staff.api.rpc("ensure_session"));
 sql("insert into clt.staff_roles(user_id,role_code) values ('"+uuid(staffId)+"','catalogue_editor'),('"+uuid(staffId)+"','warehouse_operator');");
+sql("insert into clt.warehouse_access values('"+warehouse+"','"+uuid(staffId)+"')");
 assert.ok((await staff.api.rpc("staff_catalogue_read")).error);
 assert.ok((await staff.api.rpc("staff_inventory_read")).error);
 const claims=JSON.stringify({sub:"00000000-0000-4000-8000-000000000003",role:"authenticated",aal:"aal2",session_id:"00000000-0000-4000-8000-000000000013"});
