@@ -132,7 +132,7 @@ test("native care request submission is owned and does not promise approval",asy
 test("native organization buyer requests quote without checkout",async({page})=>{
  test.skip(!native,"Requires local synthetic organization membership");
  await page.goto("/login");await page.getByLabel("Email").fill("business-browser@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");
- await page.getByRole("button",{name:"Sign in",exact:true}).click();await page.goto("/account/business");
+ await page.getByRole("button",{name:"Sign in",exact:true}).click();await expect(page.getByRole("heading",{name:"My Cletran."})).toBeVisible();await page.goto("/account/business");
  await expect(page.getByRole("heading",{name:"Business quotations."})).toBeVisible();
  await page.getByLabel("Organization").selectOption({label:"Synthetic signed org"});await page.getByLabel("Product").selectOption({value:"30000000-0000-4000-8000-000000000001"});
  await page.getByLabel("Quantity").fill("3");await page.getByLabel("Reason").fill("Synthetic browser quote request");

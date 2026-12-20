@@ -162,8 +162,11 @@ begin
   select o.warehouse_id into w from clt.shipments s join clt.orders o on o.id=s.order_id where s.id=subject_;perform clt.require_warehouse(w,'fulfillment.manage');
   if target_ is null or target_ not in ('delivered','exception','dispatched') then raise exception 'invalid_shipment_target';end if;
  when 'quote.request' then org:=(payload_->>'organization')::uuid;v:=(payload_->>'variant')::uuid;perform clt.require_quote_member(org,array['owner','buyer']);
- when 'quote.prepare' then perform clt.require_permission('business.quote.prepare');
- when 'quote.approve' then perform clt.require_permission('business.quote.approve');
+ when 'quote.prepare','quote.approve' then
+  perform clt.require_permission(case when operation_='quote.prepare' then 'business.quote.prepare' else 'business.quote.approve' end);
+  select organization_id into org from clt.business_quotes where id=subject_;
+  perform 1 from clt.organizations where id=org and status='active' for share;
+  if not found then raise exception 'active_quote_organization_required' using errcode='42501';end if;
  when 'quote.convert' then select organization_id into org from clt.business_quotes where id=subject_;perform clt.require_quote_member(org,array['owner','approver']);
  end case;
  fingerprint:=sha256(convert_to(payload_::text,'UTF8'));
@@ -305,7 +308,7 @@ create function clt.business_queue() returns jsonb language plpgsql stable secur
 declare a uuid:=clt.actor();begin
  return jsonb_build_object(
  'organizations',coalesce((select jsonb_agg(to_jsonb(x)) from (select g.id,g.name,m.membership_role from clt.memberships m join clt.organizations g on g.id=m.organization_id where m.user_id=a and m.active and g.status='active' order by g.name,g.id limit 31)x),'[]'::jsonb),
- 'quotes',coalesce((select jsonb_agg(to_jsonb(x)) from (select b.id,b.status,g.name organization,qi.qty,v.sku,m.membership_role,b.requested_by=a requested_by_you,case when b.status='quoted' then t.unit_minor::text end unit_minor,case when b.status='quoted' then t.valid_until end valid_until,(bc.cart_id is not null) converted from clt.business_quotes b join clt.organizations g on g.id=b.organization_id join clt.memberships m on m.organization_id=g.id and m.user_id=a and m.active join clt.business_quote_items qi on qi.quote_id=b.id join clt.variants v on v.id=qi.variant_id left join clt.business_quote_terms t on t.quote_id=b.id left join clt.business_quote_carts bc on bc.quote_id=b.id where g.status='active' order by b.created_at desc,b.id limit 31)x),'[]'::jsonb));
+ 'quotes',coalesce((select jsonb_agg(to_jsonb(x)) from (select b.id,b.status,g.name organization,qi.qty,v.sku,m.membership_role,b.requested_by=a requested_by_you,case when b.status='quoted' then t.unit_minor::text end unit_minor,case when b.status='quoted' then t.valid_until end valid_until,coalesce(b.status='quoted' and t.valid_until<=now(),false) expired,(bc.cart_id is not null) converted from clt.business_quotes b join clt.organizations g on g.id=b.organization_id join clt.memberships m on m.organization_id=g.id and m.user_id=a and m.active join clt.business_quote_items qi on qi.quote_id=b.id join clt.variants v on v.id=qi.variant_id left join clt.business_quote_terms t on t.quote_id=b.id left join clt.business_quote_carts bc on bc.quote_id=b.id where g.status='active' order by b.created_at desc,b.id limit 31)x),'[]'::jsonb));
 end $$;
 create function api.expansion_queue() returns jsonb language sql stable security invoker set search_path='' as $$select clt.expansion_queue()$$;
 create function api.business_queue() returns jsonb language sql stable security invoker set search_path='' as $$select clt.business_queue()$$;
