@@ -13,9 +13,12 @@ with sync_playwright() as p:
  def nav(h):page.evaluate('(h)=>location.hash=h',h);page.wait_for_timeout(80)
  def test(name,fn):
   try:fn();res['journeys'].append([name,'PASS'])
-  except Exception as e:res['journeys'].append([name,'FAIL',str(e)])
+  except Exception as e:res['journeys'].append([name,'FAIL',str(e)]);page.screenshot(path=str(out/('failure-'+name.split(',')[0].replace(' ','-')+'.png')))
+  finally:
+   page.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+   print('Journey',res['journeys'][-1],flush=True)
  def discovery():
-  page.locator('#global-search').fill('cable');page.locator('#search-form button').click();page.wait_for_timeout(100)
+  page.set_default_timeout(5000);page.locator('#global-search').fill('cable');page.locator('#search-form button').click();page.wait_for_timeout(100)
   assert page.locator('#result-count').inner_text().startswith('1')
   nav('shop?dept=Power');page.select_option('#sort','price-high')
   assert page.locator('.product-card h3').first.inner_text()=='Pocket power bank'
@@ -30,7 +33,7 @@ with sync_playwright() as p:
   nav('checkout');page.select_option('#sim-outcome','success');page.get_by_role('button',name='Run simulation',exact=False).click();page.wait_for_timeout(120);assert page.locator('h1').inner_text()=='Simulated confirmation'
   nav('account');page.get_by_role('button',name='Orders',exact=True).click();assert 'DEMO-ORDER-001' in page.locator('main').inner_text()
  def keyboard():
-  nav('components');page.get_by_role('button',name='Open dialog').focus();page.keyboard.press('Enter');assert page.locator('#detail-dialog').evaluate('(e)=>e.open');page.keyboard.press('Tab');assert page.evaluate('document.activeElement.closest("dialog").id')=='detail-dialog';page.keyboard.press('Escape');assert not page.locator('#detail-dialog').evaluate('(e)=>e.open');assert page.evaluate('document.activeElement.textContent')=='Open dialog'
+  nav('components');page.get_by_role('button',name='Open dialog').focus();page.keyboard.press('Enter');assert page.locator('#detail-dialog').evaluate('(e)=>e.open');page.keyboard.press('Tab');assert page.evaluate('document.activeElement.closest("dialog")?.id')=='detail-dialog';page.keyboard.press('Escape');page.wait_for_function('!document.getElementById("detail-dialog").open');page.wait_for_function('document.activeElement.textContent.trim()==="Open dialog"')
   page.locator('.skip').first.focus();page.keyboard.press('Enter');assert page.evaluate('document.activeElement.id')=='main-content'
  test('search, filter, compare',discovery);test('deterministic fit, incompatibility block, saved device',device);test('quantity, pickup, failure, pending, success, local records',checkout);test('keyboard dialog, escape, skip',keyboard)
  routes=['home','shop','product/p-charger','device','compare','cart','checkout','order','account','business','admin','brand','components','trust']
@@ -44,7 +47,10 @@ with sync_playwright() as p:
     page.screenshot(path=str(out/f'{w}-{route.replace("/","-")}.png'),full_page=True)
   if w==320:nav('home');page.screenshot(path=str(out/'320-home.png'),full_page=True)
   if w<768:
-   nav('home');page.locator('#open-menu').click();assert page.locator('#menu-dialog').evaluate('(e)=>e.open');page.keyboard.press('Escape')
+   nav('home')
+   def mobile_menu():
+    page.locator('#open-menu').click(timeout=3000);assert page.locator('#menu-dialog').evaluate('(e)=>e.open');page.keyboard.press('Escape');page.wait_for_function('!document.getElementById("menu-dialog").open')
+   test('mobile navigation '+str(w),mobile_menu)
  page.close()
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  page.add_init_script('''window.metrics={lcp:0,cls:0};new PerformanceObserver(l=>{for(const e of l.getEntries())window.metrics.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.metrics.cls+=e.value}).observe({type:'layout-shift',buffered:true});''')

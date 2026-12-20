@@ -161,5 +161,15 @@ document.addEventListener('click',e=>{
  render(false,b.id);if(!b.id)document.querySelector('[data-action="'+action+'"][data-id="'+(id||'')+'"]')?.focus({preventScroll:true});
 });
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(state.dialogFrom?.isConnected)state.dialogFrom.focus();state.dialogFrom=null;});
-window.addEventListener('hashchange',()=>render(true));
+// Native modality plus explicit single-control/wrap handling for keyboard-only users.
+document.addEventListener('keydown',e=>{
+ const d=document.querySelector('dialog[open]');if(!d)return;
+ if(e.key==='Escape'){e.preventDefault();d.close();return;}
+ if(e.key!=='Tab')return;
+ const controls=[...d.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(x=>x.getClientRects().length);
+ const first=controls[0],last=controls.at(-1);if(!first)return;
+ const active=document.activeElement;
+ if(!d.contains(active)||(!e.shiftKey&&active===last)||(e.shiftKey&&active===first)){e.preventDefault();(e.shiftKey?last:first).focus();}
+});
+window.addEventListener('hashchange',()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();render(true)});
 render(false);
