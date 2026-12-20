@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { settings } from "./config";
 import { formatMinorNGN } from "./amounts";
 import { PAGE_SIZE,MAX_PAGE,likePattern,pageBounds,type Search } from "./catalogue-query";
+import {validSpecification,type Specification,type Feature} from "./commerce-read";
 export type Product = {product_id:string;name:string;slug:string;category_id:string;variant_id:string;sku:string;variant_name:string;market:string;currency:string;amount_minor:number;tax_bps:number};
 export type Device={id:string;model:string;region:string};
 export type ReadResult<T>={data:T; state:"ready"|"unconfigured"|"unavailable"};
@@ -56,12 +57,22 @@ export async function devices():Promise<ReadResult<Device[]>>{
 }
 export const compatibilityLabels={verified_compatible:"Verified in local evidence",limitations:"Conditional — check requirements",incompatible:"Incompatible",unverified:"Unverified — do not assume compatibility"} as const;
 export type Compatibility=keyof typeof compatibilityLabels;
-export async function compatibility(variant:string,device:string):Promise<Compatibility|null>{
+export async function compatibility(variant:string,device:string,feature:Feature="charging"):Promise<Compatibility|null>{
  const db=client(); if(!db||!uuid(variant)||!uuid(device))return null;
  try{
-  const {data,error}=await db.rpc("compatibility",{variant,device,feature:"charging"});
+  const {data,error}=await db.rpc("compatibility",{variant,device,feature});
   return error||typeof data!=="string"||!Object.hasOwn(compatibilityLabels,data)?null:data as Compatibility;
  }catch{return null}
 }
 export function uuid(s:string){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)}
 export const money=formatMinorNGN;
+
+export async function specifications(ids:string[]):Promise<ReadResult<Specification[]>>{
+ const db=client();if(!db)return {data:[],state:"unconfigured"};
+ if(!ids.length||ids.length>3||ids.some(id=>!uuid(id)))return {data:[],state:"unavailable"};
+ try{
+  const {data,error}=await db.from("product_specifications").select("variant_id,code,name,value_kind,unit,text_value,int_value,bool_value").in("variant_id",ids).order("code").order("variant_id").limit(151);
+  if(error||!Array.isArray(data)||data.length>150||!data.every(validSpecification))return {data:[],state:"unavailable"};
+  return {data,state:"ready"};
+ }catch{return {data:[],state:"unavailable"}}
+}
