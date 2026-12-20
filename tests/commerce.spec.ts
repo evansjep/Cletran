@@ -104,6 +104,7 @@ test("native care isolation and staff denial",async({page})=>{
  await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
  await page.getByLabel("Email").fill("api-b@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");
  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"My Cletran."})).toBeVisible();
  await page.goto("/account/care");await expect(page.getByText("No recorded support cases.")).toBeVisible();await expect(page.getByText("No recorded returns.")).toBeVisible();
 });
 
