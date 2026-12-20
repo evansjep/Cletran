@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cataloguePage,money,devices,compatibility,compatibilityLabels } from "@/lib/catalogue";
 import { parseSearch,shopHref,PAGE_SIZE,MAX_PAGE } from "@/lib/catalogue-query";
+import ComparisonPicker from "@/components/comparison-picker";
 import Image from "next/image";
 export const dynamic="force-dynamic";
 export default async function Shop({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
@@ -18,6 +19,7 @@ export default async function Shop({searchParams}:{searchParams:Promise<Record<s
  {params.device&&!selected?<p role="status" className="message">Device not available in this registry. No compatibility claim is made.</p>:null}
  {selected?<p role="status" className="message">Charging compatibility for {selected.model}. Results show evidence on this page, not a list of universally compatible products.</p>:null}
  {!search.valid?<div className="panel" role="status"><h3>Invalid search</h3><p>Use up to 80 characters without wildcard characters.</p><Link href="/shop">Clear search</Link></div>:result.state!=="ready"?<div className="panel" role="status"><h3>{result.state==="unconfigured"?"Local database not configured":"Catalogue not available yet"}</h3><p>{result.state==="unconfigured"?"Connect the local Supabase stack using the repository runbook.":"The approved catalogue schema has not been activated or cannot be reached. No products or prices are invented."}</p></div>:result.data.length===0?<div className="panel"><h3>No products found</h3><p>Try another search or return when products have been published.</p><Link href="/shop">Clear search</Link></div>:<div className="products">{result.data.map((p,i)=><article className="product" key={p.variant_id}><div className="product-media" aria-hidden="true"><span>{p.sku.startsWith("TEST")?"Synthetic fixture":"No product image"}</span></div><div className="product-info"><p className="small muted">{p.sku}</p><h3>{p.name}</h3><p>{p.variant_name}</p><strong>{money(p.amount_minor,p.currency)}</strong>{selected?<p className="compatibility-result small">{checks[i]?compatibilityLabels[checks[i]!]:"No verified result."}</p>:null}<Link href={"/shop/"+p.variant_id+(selected?"?device="+selected.id:"")} className="button outline">Product details</Link></div></article>)}</div>}
+ {result.state==="ready"&&result.data.length>=2?<ComparisonPicker key={result.data.map(p=>p.variant_id).join(",")} variants={result.data.map(p=>({id:p.variant_id,label:p.sku+" · "+p.variant_name}))}/>:null}
  {result.state==="ready"&&search.valid&&(search.page>1||result.hasNext)?<nav className="pagination" aria-label="Catalogue pages">{search.page>1?<Link className="button outline" href={shopHref(search,search.page-1,selected?.id)}>Previous</Link>:null}<span>Page {search.page}</span>{result.hasNext?<Link className="button outline" href={shopHref(search,search.page+1,selected?.id)}>Next</Link>:null}</nav>:null}
  {search.page===MAX_PAGE&&result.data.length===PAGE_SIZE?<p className="small muted">Refine your search to view additional results.</p>:null}
  </section></>

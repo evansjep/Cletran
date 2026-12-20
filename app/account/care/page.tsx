@@ -1,0 +1,10 @@
+import Link from "next/link";
+import {requireSession} from "@/lib/session";
+export const dynamic="force-dynamic";
+export default async function Care(){
+ const {client}=await requireSession();
+ const [cases,returns]=await Promise.all([
+ client.from("customer_care").select("id,ownership_id,kind,status,created_at").order("created_at",{ascending:false}).order("id").limit(31),
+ client.from("customer_returns").select("id,order_item_id,qty,status,created_at").order("created_at",{ascending:false}).order("id").limit(31)]);
+ return <section className="wrap section"><Link className="back" href="/account">← Your account</Link><h1>Cletran Care.</h1><p>Read your development care and return records. Request submission, repair, refund and warranty approval are not available in this preview.</p><div className="account-grid"><section className="panel"><h2>Support cases</h2>{cases.error?<p role="status">Care records unavailable.</p>:!cases.data?.length?<p>No recorded support cases.</p>:<ul className="records">{cases.data.slice(0,30).map(c=><li key={c.id}><div><strong>{c.kind} · {c.status}</strong><p>Case {c.id.slice(0,8)} · {String(c.created_at).slice(0,10)}</p>{c.ownership_id?<Link href={"/account/ownership/"+c.ownership_id}>Warranty record</Link>:null}</div></li>)}</ul>}{(cases.data?.length??0)>30?<p>Latest 30 cases shown.</p>:null}</section><section className="panel"><h2>Returns</h2>{returns.error?<p role="status">Return records unavailable.</p>:!returns.data?.length?<p>No recorded returns.</p>:<ul className="records">{returns.data.slice(0,30).map(r=><li key={r.id}><div><strong>Return {r.id.slice(0,8)}</strong><p>Quantity {r.qty} · {r.status}</p><p>{String(r.created_at).slice(0,10)}</p></div></li>)}</ul>}{(returns.data?.length??0)>30?<p>Latest 30 returns shown.</p>:null}</section></div><section className="panel section-gap"><h2>Preparing a future request</h2><p>Keep the order reference, purchased item, issue description and warranty record. Do not upload sensitive documents to this preview. Request eligibility and approval will be governed by Cletran Care policies.</p></section></section>
+}

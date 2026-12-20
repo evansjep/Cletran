@@ -13,4 +13,4 @@ export async function proxy(request:NextRequest){
  await client.auth.getUser();
  return response;
 }
-export const config={matcher:["/account/:path*","/cart/:path*","/login","/signup","/auth/:path*","/shop/:path*"]};
+export const config={matcher:["/admin","/account/:path*","/cart/:path*","/login","/signup","/auth/:path*","/shop/:path*"]};

@@ -1,0 +1,31 @@
+# CLT-APP-004 — Advanced commerce discovery, care and operational reads
+
+Authority: isolated Genesis-005J–005N candidate, dependent on accepted 005E–005I exact candidate 4a170cc9815a7a287be040a60292028b82454f07. No hosted activation or merge. See [CLT-APP-003](CLT-APP-003.md) and [local application runbook](local-application-runbook.md).
+
+## Implementation and boundaries
+
+| Package | Implemented and acceptance target |
+|---|---|
+| 005J | Public technical specifications through security-invoker API projection. Only currently listed NG variants; typed values, bigint transmitted as text, internal source references not exposed. Comparison of two or three exact published variants from current catalogue page. No invented values, unavailable/missing clearly distinguished. |
+| 005K | Feature-selectable compatibility checks (charging, physical fit, wireless) through existing deterministic RPC. Technology-set review uses individual charging results only, incompatible takes precedence, unknown fails closed, estimated one-of-each price from canonical records. No new bundle SKU, discount, joint compatibility assertion or stock reservation. |
+| 005L | Customer-scoped shipment activity, support-case and return summaries. No private descriptions, operator identifiers or reasons in exposed views. Request preparation guide only; submission, refund or repair not activated. Existing order and warranty authority remains. |
+| 005M | Read-only staff catalogue and scoped inventory RPCs. Existing live AAL2 and permission gates, warehouse assignments checked. No new role, permission or write authority; no broad staff RLS on public catalogue tables. |
+| 005N | Operations overview with bounded 50+1 row reads and explicit truncation, no implicit total. Inventory balances transported as exact bigint strings and validated; no finance or audit control. Staff enrollment/MFA experience remains external to this app. Dedicated negative tests, updated migration inventory, and release gate. |
+
+## Database migration and security
+
+Eighth forward-only candidate migration, `20261220134324_bounded_commerce_read_surfaces.sql`, leaves all seven preceding migration files unchanged and creates no table, write command, credential, role or production setting. It grants narrow public spec and owner-only shipment read surfaces. Existing customer return and case RLS predicates remain authoritative; projections omit sensitive information. Private stable definer staff functions with empty search path and explicit ACLs use existing live permission and assigned warehouse checks; API wrappers are invoker. No public catalogue policy widening. No change to activation state or Supabase configuration. Native acceptance validates direct API, owner boundaries, staff AAL1 denial, synthetic AAL2 SQL-policy checks and revocation. A real signed AAL2 browser journey remains unverified unless demonstrated separately.
+
+## Acceptance and limitations
+
+Run npm test, npm run typecheck, npm run build, structural validator, and all exact-candidate isolated workflows. Specifications limited to 150 rows total for up to three IDs; comparison picks only within current page. Customer histories show up to 30 recent rows and do not claim a complete event history. Staff overview shows up to 50 per section, no edit or write action. User-submitted care requests, staff MFA enrollment and live operations not activated. Native migration dry-run and comprehensive hosted backup/restore remain blocked; new migration must be included in a fresh native dry-run and reviewed before any hosted write. Rollback via reviewed forward correction or unmerged branch abandonment, never mutate hosted history. Independent review and founder merge decision are separate.
+
+## References
+
+- [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Securing the Data API](https://supabase.com/docs/guides/api/securing-your-api)
+- [Supabase changelog](https://supabase.com/changelog.md) reviewed 20 December 2026.
+
+## Revision history
+
+20 December 2026 — proposed isolated data-read and experience continuation. No production claims.
