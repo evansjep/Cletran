@@ -185,7 +185,9 @@ const command=(operation,payload,request_key=randomUUID())=>({operation,request_
 const request=command("care.open",{kind:"warranty",ownership:careOwnership,reason:"Synthetic warranty test"});
 assert.ok((await b.api.rpc("submit_operation",request)).error);
 assert.ok((await anon.rpc("submit_operation",request)).error);
-const createdCase=await ok(care.api.rpc("submit_operation",request));
+const [createdCase,duplicateCase]=await Promise.all([ok(care.api.rpc("submit_operation",request)),ok(care.api.rpc("submit_operation",request))]);
+assert.deepEqual(duplicateCase,createdCase);
+assert.equal(sql("select count(*) from clt.support_cases where id='"+uuid(createdCase.id)+"'"),"1");
 assert.deepEqual(await ok(care.api.rpc("submit_operation",request)),createdCase);
 assert.ok((await care.api.rpc("submit_operation",{...request,payload:{...request.payload,reason:"Changed synthetic payload"}})).error);
 const returnRequest=command("return.request",{item:careItem,qty:1,reason:"Synthetic return"});
@@ -212,6 +214,7 @@ const operator=await user(operatorEmail),reviewer=await user(reviewerEmail);
 await ok(operator.api.rpc("ensure_session"));await ok(reviewer.api.rpc("ensure_session"));
 sql("insert into clt.staff_roles(user_id,role_code) values ('"+uuid(operatorId)+"','catalogue_editor'),('"+operatorId+"','warehouse_operator'),('"+operatorId+"','procurement_officer'),('"+operatorId+"','finance_officer'),('"+uuid(reviewerId)+"','qa_officer'),('"+reviewerId+"','catalogue_reviewer'),('"+reviewerId+"','procurement_approver'); insert into clt.warehouse_access values('"+warehouse+"','"+operatorId+"'),('"+warehouse+"','"+reviewerId+"');");
 const draft=uuid(sql("select id from clt.products where status='draft' order by id limit 1"));
+sql("update clt.products set quality_verified=true where id='"+draft+"'");
 const reviewCommand=command("catalogue.transition",{product:draft,target:"under_review",reason:"Synthetic review submission"});
 assert.ok((await operator.api.rpc("submit_operation",reviewCommand)).error);
 assert.ok((await operator.api.rpc("staff_supply_queue")).error);
@@ -228,6 +231,9 @@ assert.deepEqual(await ok(operator.api.rpc("submit_operation",reviewCommand)),{s
 assert.deepEqual(await ok(operator.api.rpc("submit_operation",reviewCommand)),{status:"under_review"});
 assert.ok((await operator.api.rpc("submit_operation",command("catalogue.transition",{product:draft,target:"approved",reason:"No self authority"}))).error);
 assert.ok((await operator.api.rpc("submit_operation",command("catalogue.transition",{product:draft,target:"published",reason:"Not enabled"}))).error);
+assert.deepEqual(await ok(reviewer.api.rpc("submit_operation",command("catalogue.transition",{product:draft,target:"approved",reason:"Synthetic quality reviewed"}))),{status:"approved"});
+assert.equal(sql("select status from clt.products where id='"+draft+"'"),"approved");
+assert.equal((await ok(anon.from("catalogue").select("sku").eq("sku","TEST-HIDDEN"))).length,0);
 // Qualified synthetic supplier and two purchase orders, one in an unassigned
 // warehouse. No external supplier or financial transaction.
 const supplier=randomUUID(),po=randomUUID(),line=randomUUID(),otherPo=randomUUID(),otherLine=randomUUID();
@@ -243,7 +249,8 @@ assert.ok(queue.orders.some(x=>x.id===po)&&!queue.orders.some(x=>x.id===otherPo)
 assert.ok(queue.lines.some(x=>x.id===line)&&!queue.lines.some(x=>x.id===otherLine));
 assert.ok((await operator.api.rpc("submit_operation",command("inventory.receive",{line:otherLine,qty:1}))).error);
 const receiptCommand=command("inventory.receive",{line,qty:1});
-const receipt=await ok(operator.api.rpc("submit_operation",receiptCommand));
+const [receipt,repeatedReceipt]=await Promise.all([ok(operator.api.rpc("submit_operation",receiptCommand)),ok(operator.api.rpc("submit_operation",receiptCommand))]);
+assert.deepEqual(repeatedReceipt,receipt);
 assert.deepEqual(await ok(operator.api.rpc("submit_operation",receiptCommand)),receipt);
 assert.ok((await operator.api.rpc("submit_operation",command("inventory.receive",{line,qty:2}))).error);
 assert.ok((await operator.api.rpc("submit_operation",command("inventory.inspect",{receipt:receipt.id,accepted:true,reason:"Denied same maker"}))).error);
@@ -254,6 +261,11 @@ assert.equal(sql("select ledger_matches from clt.stock_reconciliation where ware
 assert.ok((await reviewer.api.rpc("staff_finance_queue")).error);
 const financeQueue=await ok(operator.api.rpc("staff_finance_queue"));
 assert.ok(financeQueue.some(x=>x.id===careOrder));
+const mismatch=command("finance.settlement",{order:order2,reference:"synthetic-controlled-mismatch",currency:"NGN",gross:"499000",fee:"0",net:"499000"});
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",mismatch)),{status:"exception"});
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",mismatch)),{status:"exception"});
+assert.equal(sql("select count(*) from clt.settlement_exceptions where provider_ref='settlement:synthetic-controlled-mismatch'"),"1");
+assert.equal(sql("select count(*) from clt.settlements where order_id='"+uuid(order2)+"'"),"0");
 const settlement=command("finance.settlement",{order:careOrder,reference:"synthetic-controlled-settlement",currency:"NGN",gross:"500000",fee:"1000",net:"499000"});
 assert.deepEqual(await ok(operator.api.rpc("submit_operation",settlement)),{status:"matched"});
 assert.deepEqual(await ok(operator.api.rpc("submit_operation",settlement)),{status:"matched"});
