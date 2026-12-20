@@ -100,6 +100,15 @@ assert.ok((await revokedClient.storage.from("customer-evidence").download(object
 assert.equal((await ok(revoked.from("catalogue").select("sku"))).length,1);
 console.log("PASS: revoked real signed token denied six private read surfaces and private Storage download; published catalogue survives.");
 console.log("PASS: native signed-session API acceptance; catalogue isolation, cart authorization, idempotent checkout, immutable payment status, cross-user order isolation, cancellation and revocation.");
+// Additional synthetic, priced but unstocked variants prove paginated reads and
+// exact-ID lookup beyond the former first-100 client-side catalogue pattern.
+sql(`insert into clt.variants(id,product_id,sku,mpn,variant_name,warranty_policy_id,compatibility_required)
+ select ('70000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'20000000-0000-4000-8000-000000000004','TEST-PAGE-'||lpad(i::text,2,'0'),'DEMO-PAGE-'||i,'Synthetic page variant '||i,'20000000-0000-4000-8000-000000000003',false from generate_series(1,13) i;
+ insert into clt.prices(variant_id,market,channel,currency,amount_minor,tax_bps,valid_from,valid_until,approved_by)
+ select id,'NG','retail','NGN',600000,750,'2020-01-01','2099-01-01','00000000-0000-4000-8000-000000000003' from clt.variants where sku like 'TEST-PAGE-%';
+ insert into clt.sales_availability select id,'NG','retail',true from clt.variants where sku like 'TEST-PAGE-%';`);
+assert.equal((await ok(anon.from("catalogue").select("sku"))).length,14);
+console.log("PASS: 14 local synthetic published variants available for paginated browser acceptance (no added stock).");
 assert.ok(process.env.GITHUB_ENV,"CI-only environment contract");
 console.log("::add-mask::"+key);
 appendFileSync(process.env.GITHUB_ENV,"CLETRAN_MODE=local\nNEXT_PUBLIC_SUPABASE_URL="+url+"\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="+key+"\n");
