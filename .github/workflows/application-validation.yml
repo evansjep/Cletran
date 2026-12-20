@@ -35,6 +35,9 @@ jobs:
         run: |
           npm run build
           npm run test:e2e
+      - name: Exercise disconnected fail-closed mode
+        run: |
+          env -u NEXT_PUBLIC_SUPABASE_URL -u NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY CLETRAN_NATIVE_ACCEPTANCE=0 npm run test:e2e
       - name: Stop local stack
         if: always()
         run: npx --no-install supabase stop --no-backup || true
