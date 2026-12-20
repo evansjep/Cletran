@@ -14,7 +14,7 @@ select pg_temp.reject_('update clt.stock_balances set on_hand=9999','42501');
 select pg_temp.reject_('select clt.ensure_profile()','42501');
 reset role;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000011"}';
 select pg_temp.check_((select count(*)=1 from api.organizations),'organization isolation A');
 select pg_temp.check_(clt.public_compatibility('30000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000003','charging')='verified_compatible','verified compatibility');
 select pg_temp.check_(clt.public_compatibility('30000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000004','charging')='incompatible','connector mismatch');
@@ -29,7 +29,7 @@ select pg_temp.check_(clt.checkout(:'cart','40000000-0000-4000-8000-000000000001
 select pg_temp.check_((select total_minor=1000000 and tax_minor=69767 and status='pending_payment' from api.orders where id=:'ord'),'authoritative integer price and inclusive tax');
 select pg_temp.reject_(format('update clt.orders set payment_status=''captured'' where id=%L',:'ord'),'42501');
 select pg_temp.reject_('select clt.apply_payment_event(''spoof'',gen_random_uuid(),''success'',1,''NGN'')','42501');
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000012"}';
 select pg_temp.check_((select count(*)=0 from api.orders),'cross-customer order isolation');
 select pg_temp.check_((select count(*)=0 from clt.order_items),'cross-customer line isolation');
 select pg_temp.check_((select count(*)=1 from api.organizations),'organization isolation B');
@@ -74,7 +74,7 @@ select clt.complete_refund(:'refund',100000,'NGN');
 reset role;
 select pg_temp.check_((select count(*)=2 from clt.postings),'exactly one capture and one refund');
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000011"}';
 select pg_temp.check_((select count(*)=1 from api.ownership),'ownership snapshot after shipment');
 select clt.request_return(:'item',1,'synthetic return') as ret \gset
 select pg_temp.reject_(format('select clt.request_return(%L,1,''duplicate quantity'')',:'item'),'return_quantity_limit');
@@ -96,7 +96,7 @@ select clt.inspect_return(:'ret',false,'synthetic damaged return');
 reset role;
 select pg_temp.check_((select damaged=1 and quarantined=0 from clt.stock_balances),'damaged return excluded from sellable stock');
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000011"}';
 select clt.create_cart('NG') as cart3 \gset
 select clt.set_cart_item(:'cart3','30000000-0000-4000-8000-000000000001',1);
 select clt.checkout(:'cart3','40000000-0000-4000-8000-000000000001','pickup','checkout-c') as ord3 \gset
@@ -117,14 +117,14 @@ select pg_temp.check_((select count(*)=1 from clt.po_lines where po_id=:'draft_p
 select pg_temp.check_((select count(*)=2 from clt.postings where source_key like 'settlement-%'),'one settlement net/fee posting pair each');
 select pg_temp.check_((select bool_and(ledger_matches) from clt.stock_reconciliation),'ledger and stock balances reconcile');
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000011"}';
 select clt.save_device('60000000-0000-4000-8000-000000000003');
 select id as own from api.ownership limit 1 \gset
 select clt.open_support_case('warranty',:'own','Synthetic support') as support \gset
 select clt.request_privacy('access');
 select pg_temp.check_((select count(*)=1 from clt.saved_devices),'saved device owned');
 select pg_temp.check_((select count(*)=1 from clt.support_cases),'warranty support owned');
-set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000012"}';
 select pg_temp.check_((select count(*)=0 from clt.support_cases),'cross-customer case denial');
 select pg_temp.reject_(format('select clt.open_support_case(''warranty'',%L,''not mine'')',:'own'),'42501');
 reset role;

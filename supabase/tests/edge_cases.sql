@@ -38,8 +38,8 @@ select clt.move_stock('40000000-0000-4000-8000-000000000001','30000000-0000-4000
 insert into clt.reservations values('70000000-0000-4000-8000-000000000003',1,1,'held');
 insert into clt.payment_attempts(order_id,reference,amount_minor,currency) values('70000000-0000-4000-8000-000000000002','70000000-0000-4000-8000-000000000004',500000,'NGN');
 set local role service_role;
-select pg_temp.check_(clt.expire_orders()=1,'one due unpaid reservation expires');
-select pg_temp.check_(clt.expire_orders()=0,'expiry idempotent');
+select pg_temp.check_((clt.run_reservation_maintenance()->>'expired')::int=1,'one due unpaid reservation expires');
+select pg_temp.check_((clt.run_reservation_maintenance()->>'expired')::int=0,'expiry idempotent');
 select pg_temp.check_(clt.apply_payment_event('expiry-late','70000000-0000-4000-8000-000000000004','success',500000,'NGN')='exception','late post-expiry capture requires remediation');
 select pg_temp.reject_('select clt.apply_payment_event(''expiry-late'',''70000000-0000-4000-8000-000000000004'',''success'',1,''NGN'')','event_key_conflict');
 reset role;
