@@ -125,6 +125,6 @@ test("native care request submission is owned and does not promise approval",asy
  await expect(page.getByText("technical · open",{exact:true})).toBeVisible();
  await page.getByLabel("Return reason").fill("Synthetic over-quantity attempt");
  await page.getByRole("button",{name:"Submit development return"}).click();
- await expect(page.getByRole("alert")).toContainText("Request could not be recorded");
+ await expect(page.getByRole("alert").filter({hasText:"Request could not be recorded"})).toBeVisible();
  await page.goto("/admin/operations");await expect(page.getByRole("heading",{name:"Operations unavailable"})).toBeVisible();
 });
