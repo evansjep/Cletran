@@ -8,7 +8,7 @@ Begin as a carefully curated, accessories-first merchant, validate quality, cont
 
 ## Architecture
 
-A proposed modular Next.js/TypeScript surface with a single PostgreSQL/Supabase authority, one catalogue and stock ledger, verified payments and audited role boundaries. Adopt a stack only after architecture and commercial review; no deployed infrastructure or application code exists in this foundation candidate. Production hosting must be commercially permitted. Reproducible local/CI tests and security review are required for future software.
+A proposed modular Next.js/TypeScript surface with a single PostgreSQL/Supabase authority, one catalogue and stock ledger, verified payments and audited role boundaries. Adopt a stack only after architecture and commercial review; no production deployment exists; this branch adds a scoped local application candidate. Production hosting must be commercially permitted. Reproducible local/CI tests and security review are required for future software.
 
 ## Institutional knowledge system
 
@@ -42,7 +42,7 @@ Additional: [competitive evidence](docs/intelligence/competitive-evidence.md), [
 
 ## Development and governance
 
-The institutional foundation has an isolated Genesis-004 local database engineering candidate; it is not a running storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. The institutional document check needs no hosted database. Local database runtime additionally requires Docker, PostgreSQL client and the pinned Supabase CLI. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
+The institutional foundation has an isolated Genesis-004 database engineering candidate and a reversible local Next.js application. It is not a live storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. The institutional document check needs no hosted database. Local database runtime additionally requires Docker, PostgreSQL client and the pinned Supabase CLI. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
 
 Current stage: G03 architecture candidate remains unaccepted; G04 engineering is scoped to an isolated, reversible local candidate. G05 independent validation and G06 market launch remain blocked. [Governance](docs/governance/CLT-020.md) and [acceptance](docs/governance/CLT-023.md) control stage transitions. Report security concerns privately to the maintainer; do not post exploit details, keys or private records in public issues. No new license or legal ownership claim is created by this candidate.
 
@@ -75,3 +75,7 @@ Branch is based directly on Genesis-002; Genesis-003 brand/design remains a sepa
 | CLT-DATA-021 | [Infrastructure Recovery](docs/architecture/data/CLT-DATA-021.md) |
 | CLT-DATA-022 | [Integration Contracts](docs/architecture/data/CLT-DATA-022.md) |
 | CLT-DATA-023 | [Database Acceptance Register](docs/architecture/data/CLT-DATA-023.md) |
+
+## Local commerce application integration
+
+[CLT-APP-001](docs/architecture/application/CLT-APP-001.md) describes the application dependency and transport boundaries. Follow the [local application runbook](docs/architecture/application/local-application-runbook.md) for local setup and testing. Native database and browser acceptance are separate CI gates. Hosted development is read-only; production changes and merges require separate authorization.
