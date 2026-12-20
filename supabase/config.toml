@@ -14,7 +14,7 @@ enabled = true
 sql_paths = ["./seed.sql"]
 [studio]
 enabled = false
-[inbucket]
+[local_smtp]
 enabled = true
 port = 54324
 [storage]

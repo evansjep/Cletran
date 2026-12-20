@@ -30,11 +30,12 @@ jobs:
           tar -xzf /tmp/supabase.tar.gz -C /tmp supabase
           sudo install /tmp/supabase /usr/local/bin/supabase
           supabase --version
+          supabase config validate
           command -v psql
       - name: Start isolated local stack
         run: |
           # CLI status contains disposable local tokens; do not print the status output.
-          supabase start >/tmp/cletran-start.log 2>&1 || { grep -E 'ERROR|failed|Error|error:' /tmp/cletran-start.log | tail -20; exit 1; }
+          supabase start >/tmp/cletran-start.log 2>&1 || { grep -Ei 'error|fail|unsupported|removed|docker|config.toml|SQLSTATE|migration|could not|permission denied|no longer' /tmp/cletran-start.log | tail -30; exit 1; }
           supabase db reset --local
           supabase migration list --local
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -c 'select version()'
