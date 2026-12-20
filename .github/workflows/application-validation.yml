@@ -41,16 +41,3 @@ jobs:
       - name: Stop local stack
         if: always()
         run: npx --no-install supabase stop --no-backup || true
-  migration-name:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Generate next migration filename using pinned CLI (disposable workspace)
-        run: |
-          npm ci
-          npx --no-install supabase migration new controlled_operation_commands

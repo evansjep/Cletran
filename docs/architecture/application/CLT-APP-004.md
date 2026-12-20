@@ -29,3 +29,11 @@ Run npm test, npm run typecheck, npm run build, structural validator, and all ex
 ## Revision history
 
 20 December 2026 — proposed isolated data-read and experience continuation. No production claims.
+
+### Genesis-005O–S controlled operations candidate (2026-12-20)
+
+- Account security uses real local Supabase TOTP enrollment and challenge verification. Secret is displayed only at setup, not stored by the application; no verified-factor removal/recovery is exposed. Staff permissions remain separate live database assignments. The UI must not treat enrollment as staff authorization.
+- Care: local customer-owned support and warranty review requests, and bounded shipped-item return requests. No return approval, warranty decision, refund or replacement is issued by a request.
+- Operations: permission-gated catalogue submission/review (no publication), warehouse-scoped purchase-order decisions and quarantine receipt/inspection, and NGN synthetic settlement reconciliation. All authoritative operations use the existing database commands behind one allowlisted, typed API and actor-scoped durable replay receipt. The new table is private, RLS-enabled, activation-guarded and append-only. Replay checks current live actor, role and warehouse; mismatched key/payload is rejected. Reason text remains in the underlying domain records, not in the replay receipt.
+- Procurement draft creation, supplier qualification, real purchase ordering, inventory adjustment, refund approval, customer credit, genuine settlement and verified-factor recovery are deferred. Bounded queues are not complete operational reports. Local development only; no hosted config or migration applied.
+- Acceptance: signed TOTP and signed Data API tests, denial of ordinary/AAL1 users and cross-warehouse operations, replay and conflict tests, ledger and activation tests, type/build/browser CI and independent review of exact candidate. Prior accepted migration order is preserved; the ninth migration is forward-only and generated using the pinned CLI on an isolated runner. Founder merge and hosted activation remain blocked.

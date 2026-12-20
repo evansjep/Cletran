@@ -2,6 +2,7 @@
 // Service key is held only within this test setup process, never in app config.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { createHmac,randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
 const state=JSON.parse(execFileSync("node_modules/.bin/supabase",["status","-o","json"],{encoding:"utf8"}));
@@ -167,6 +168,107 @@ sql("update clt.staff_roles set active=true where user_id='00000000-0000-4000-80
 sql("delete from clt.warehouse_access where warehouse_id='"+warehouse+"' and user_id='00000000-0000-4000-8000-000000000003'");
 assert.equal(JSON.parse(scoped("select api.staff_inventory_read()")).length,0);
 sql("insert into clt.warehouse_access values('"+warehouse+"','00000000-0000-4000-8000-000000000003')");
+
+// Positive and negative operations use genuine signed Supabase sessions and
+// authentic MFA enrollment. Never use the fixture-only SQL claims for these.
+const careEmail="care-browser@example.invalid",careId=await make(careEmail),care=await user(careEmail);
+await ok(care.api.rpc("ensure_session"));
+const careCart=await ok(care.api.rpc("open_cart"));
+await ok(care.api.rpc("set_cart_item",{cart:careCart,variant,quantity:1}));
+const careOrder=await ok(care.api.rpc("reserve_checkout",{cart:careCart,warehouse,request_key:"synthetic-care-operations"}));
+const careRef=uuid(sql("select reference from clt.payment_attempts where order_id='"+uuid(careOrder)+"'"));
+const careItem=uuid(sql("select id from clt.order_items where order_id='"+uuid(careOrder)+"'"));
+sql("set role service_role; select clt.apply_payment_event('care-fixture-payment','"+careRef+"','success',500000,'NGN');");
+scoped("select clt.ship_item('"+careItem+"',1,'care-fixture-ship')");
+const careOwnership=(await ok(care.api.from("ownership").select("id")))[0].id;
+const command=(operation,payload,request_key=randomUUID())=>({operation,request_key,payload});
+const request=command("care.open",{kind:"warranty",ownership:careOwnership,reason:"Synthetic warranty test"});
+assert.ok((await b.api.rpc("submit_operation",request)).error);
+assert.ok((await anon.rpc("submit_operation",request)).error);
+const createdCase=await ok(care.api.rpc("submit_operation",request));
+assert.deepEqual(await ok(care.api.rpc("submit_operation",request)),createdCase);
+assert.ok((await care.api.rpc("submit_operation",{...request,payload:{...request.payload,reason:"Changed synthetic payload"}})).error);
+const returnRequest=command("return.request",{item:careItem,qty:1,reason:"Synthetic return"});
+const returned=await ok(care.api.rpc("submit_operation",returnRequest));
+assert.deepEqual(await ok(care.api.rpc("submit_operation",returnRequest)),returned);
+assert.ok((await care.api.rpc("submit_operation",command("return.request",returnRequest.payload))).error);
+assert.ok((await b.api.rpc("submit_operation",returnRequest)).error);
+assert.ok((await care.api.rpc("submit_operation",command("finance.settlement",{order:careOrder,reference:"synthetic-no-permission",currency:"NGN",gross:"500000",fee:"0",net:"500000"}))).error);
+assert.ok((await care.api.rpc("staff_finance_queue")).error);
+assert.ok((await care.api.rpc("staff_supply_queue")).error);
+assert.ok((await care.api.from("operation_receipts").select("*")).error);
+console.log("PASS: signed own care and return submission, exact replay, key conflict, quantity cap, cross-user/anonymous/finance denial.");
+
+function syntheticTotp(secret){
+ const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";let bits=0,buffer=0;const bytes=[];
+ for(const ch of secret.toUpperCase().replace(/=+$/,"")){const n=chars.indexOf(ch);assert.ok(n>=0);buffer=(buffer<<5)|n;bits+=5;if(bits>=8){bits-=8;bytes.push((buffer>>bits)&255);}}
+ const timer=Buffer.alloc(8);timer.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+ const mac=createHmac("sha1",Buffer.from(bytes)).update(timer).digest();
+ return String((mac.readUInt32BE(mac[mac.length-1]&15)&0x7fffffff)%1000000).padStart(6,"0");
+}
+const operatorEmail="ops-maker@example.invalid",reviewerEmail="ops-reviewer@example.invalid";
+const operatorId=await make(operatorEmail),reviewerId=await make(reviewerEmail);
+const operator=await user(operatorEmail),reviewer=await user(reviewerEmail);
+await ok(operator.api.rpc("ensure_session"));await ok(reviewer.api.rpc("ensure_session"));
+sql("insert into clt.staff_roles(user_id,role_code) values ('"+uuid(operatorId)+"','catalogue_editor'),('"+operatorId+"','warehouse_operator'),('"+operatorId+"','procurement_officer'),('"+operatorId+"','finance_officer'),('"+uuid(reviewerId)+"','qa_officer'),('"+reviewerId+"','catalogue_reviewer'),('"+reviewerId+"','procurement_approver'); insert into clt.warehouse_access values('"+warehouse+"','"+operatorId+"'),('"+warehouse+"','"+reviewerId+"');");
+const draft=uuid(sql("select id from clt.products where status='draft' order by id limit 1"));
+const reviewCommand=command("catalogue.transition",{product:draft,target:"under_review",reason:"Synthetic review submission"});
+assert.ok((await operator.api.rpc("submit_operation",reviewCommand)).error);
+assert.ok((await operator.api.rpc("staff_supply_queue")).error);
+async function stepUp(actor){
+ const factor=await ok(actor.c.auth.mfa.enroll({factorType:"totp"}));
+ if(Date.now()%30000>25000)await new Promise(r=>setTimeout(r,31000-Date.now()%30000));
+ await ok(actor.c.auth.mfa.challengeAndVerify({factorId:factor.id,code:syntheticTotp(factor.totp.secret)}));
+ assert.equal((await ok(actor.c.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel,"aal2");
+}
+await stepUp(operator);await stepUp(reviewer);
+assert.equal((await ok(operator.api.rpc("staff_capabilities"))).catalogue_submit,true);
+assert.equal((await ok(operator.api.rpc("staff_capabilities"))).catalogue_review,false);
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",reviewCommand)),{status:"under_review"});
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",reviewCommand)),{status:"under_review"});
+assert.ok((await operator.api.rpc("submit_operation",command("catalogue.transition",{product:draft,target:"approved",reason:"No self authority"}))).error);
+assert.ok((await operator.api.rpc("submit_operation",command("catalogue.transition",{product:draft,target:"published",reason:"Not enabled"}))).error);
+// Qualified synthetic supplier and two purchase orders, one in an unassigned
+// warehouse. No external supplier or financial transaction.
+const supplier=randomUUID(),po=randomUUID(),line=randomUUID(),otherPo=randomUUID(),otherLine=randomUUID();
+sql("insert into clt.suppliers(id,name,qualification) values('"+supplier+"','Synthetic operations supplier','qualified'); insert into clt.purchase_orders(id,supplier_id,warehouse_id,currency,created_by,status) values ('"+po+"','"+supplier+"','"+warehouse+"','NGN','"+operatorId+"','draft'),('"+otherPo+"','"+supplier+"','40000000-0000-4000-8000-000000000099','NGN','"+operatorId+"','ordered'); insert into clt.po_lines(id,po_id,variant_id,qty,unit_minor) values ('"+line+"','"+po+"','"+variant+"',2,100),('"+otherLine+"','"+otherPo+"','"+variant+"',1,100);");
+const submit=command("procurement.transition",{po,target:"submitted",reason:"Synthetic PO"});
+await ok(operator.api.rpc("submit_operation",submit));
+const approve=command("procurement.transition",{po,target:"approved",reason:"Synthetic approval"});
+assert.ok((await operator.api.rpc("submit_operation",approve)).error);
+await ok(reviewer.api.rpc("submit_operation",approve));
+await ok(operator.api.rpc("submit_operation",command("procurement.transition",{po,target:"ordered",reason:"Synthetic order"})));
+const queue=await ok(operator.api.rpc("staff_supply_queue"));
+assert.ok(queue.orders.some(x=>x.id===po)&&!queue.orders.some(x=>x.id===otherPo));
+assert.ok(queue.lines.some(x=>x.id===line)&&!queue.lines.some(x=>x.id===otherLine));
+assert.ok((await operator.api.rpc("submit_operation",command("inventory.receive",{line:otherLine,qty:1}))).error);
+const receiptCommand=command("inventory.receive",{line,qty:1});
+const receipt=await ok(operator.api.rpc("submit_operation",receiptCommand));
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",receiptCommand)),receipt);
+assert.ok((await operator.api.rpc("submit_operation",command("inventory.receive",{line,qty:2}))).error);
+assert.ok((await operator.api.rpc("submit_operation",command("inventory.inspect",{receipt:receipt.id,accepted:true,reason:"Denied same maker"}))).error);
+const inspection=command("inventory.inspect",{receipt:receipt.id,accepted:true,reason:"Synthetic independent inspection"});
+assert.deepEqual(await ok(reviewer.api.rpc("submit_operation",inspection)),{status:"accepted"});
+assert.deepEqual(await ok(reviewer.api.rpc("submit_operation",inspection)),{status:"accepted"});
+assert.equal(sql("select ledger_matches from clt.stock_reconciliation where warehouse_id='"+warehouse+"' and variant_id='"+variant+"'"),"t");
+assert.ok((await reviewer.api.rpc("staff_finance_queue")).error);
+const financeQueue=await ok(operator.api.rpc("staff_finance_queue"));
+assert.ok(financeQueue.some(x=>x.id===careOrder));
+const settlement=command("finance.settlement",{order:careOrder,reference:"synthetic-controlled-settlement",currency:"NGN",gross:"500000",fee:"1000",net:"499000"});
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",settlement)),{status:"matched"});
+assert.deepEqual(await ok(operator.api.rpc("submit_operation",settlement)),{status:"matched"});
+assert.equal(sql("select count(*) from clt.settlements where order_id='"+careOrder+"'"),"1");
+assert.ok((await operator.api.rpc("submit_operation",command("finance.settlement",{...settlement.payload,reference:"synthetic-duplicate-settlement"}))).error);
+sql("delete from clt.warehouse_access where warehouse_id='"+warehouse+"' and user_id='"+operatorId+"'");
+assert.ok((await operator.api.rpc("submit_operation",receiptCommand)).error);
+sql("update clt.staff_roles set active=false where user_id='"+operatorId+"' and role_code='catalogue_editor'");
+assert.ok((await operator.api.rpc("submit_operation",reviewCommand)).error);
+sql("update clt.activation_state set mode='read_only' where singleton");
+assert.equal((await care.api.rpc("submit_operation",request)).error?.code,"42501");
+assert.equal((await operator.api.rpc("submit_operation",settlement)).error?.code,"42501");
+sql("update clt.activation_state set mode='synthetic_enabled' where singleton");
+console.log("PASS: genuine signed AAL2 staff, role/warehouse scope, catalogue review, maker/checker procurement, receipt quarantine and inspection, one settlement, replay and activation denial.");
+
 sql("delete from auth.sessions where id='00000000-0000-4000-8000-000000000013'");
 assert.throws(()=>scoped("select api.staff_catalogue_read()"));
 assert.throws(()=>scoped("select api.staff_inventory_read()"));

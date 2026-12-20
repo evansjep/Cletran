@@ -33,6 +33,10 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await expect(page.getByRole("heading",{name:"Operations overview."})).toBeVisible();
  await expect(page.getByText("TEST-CHARGER",{exact:true})).toBeVisible();
  await expect(page.getByText("Synthetic unassigned warehouse")).toHaveCount(0);
+ await page.getByRole("link",{name:"Open controlled operations"}).click();
+ await expect(page.getByRole("heading",{name:"Controlled operations."})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Receive into quarantine"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Simulated settlement review"})).toHaveCount(0);
  await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
  await login();await expect(page.getByLabel("Authenticator",{exact:true})).toBeVisible();
  if(Math.floor(Date.now()/30000)===firstStep||Date.now()%30000>25000)await pause(31000-Date.now()%30000);

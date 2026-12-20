@@ -19,7 +19,7 @@ export default async function Security({searchParams}:{searchParams:Promise<{not
  {factors.error||assurance.error?<p role="status">Security settings unavailable.</p>:<>
  <p role="status">{steppedUp?"MFA verified for this session.":"Additional verification required for authorized staff operations."}</p>
  {!totp.length&&<EnrollmentForm/>}
- {verified.length>0&&!steppedUp&&<form action={verifyAuthenticator}><label>Authenticator <select name="factor" required>{verified.map((f,i)=><option key={f.id} value={f.id}>Authenticator {i+1}</option>)}</select></label><label>Authenticator code <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label><button className="button">Verify authenticator</button></form>}
+ {verified.length>0&&!steppedUp&&<form action={verifyAuthenticator}><label htmlFor="verified-factor">Authenticator</label><select id="verified-factor" name="factor" required>{verified.map((f,i)=><option key={f.id} value={f.id}>Authenticator {i+1}</option>)}</select><label>Authenticator code <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label><button className="button">Verify authenticator</button></form>}
  {incomplete.map(f=><form key={f.id} action={cancelPendingAuthenticator}><p>Incomplete setup. If the setup key is no longer visible, cancel and start again.</p><input type="hidden" name="factor" value={f.id}/><button className="button outline">Cancel incomplete setup</button></form>)}
  {steppedUp&&<Link className="button" href="/admin">Continue to staff operations</Link>}
  </>}
