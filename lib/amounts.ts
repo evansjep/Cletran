@@ -20,3 +20,12 @@ export function snapshotCoherent(items:number,tax:number,delivery:number,total:n
  }
  return includedTax===tax;
 }
+
+// NGN uses two minor-unit digits. Format the whole bigint exactly and then
+// replace only the locale's fraction, avoiding binary float rounding of kobo.
+export function formatMinorNGN(minor:number,currency="NGN"):string {
+ if(currency!=="NGN"||!Number.isSafeInteger(minor)||minor<0)return "Price unavailable";
+ const amount=BigInt(minor);
+ return new Intl.NumberFormat("en-NG",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2})
+  .formatToParts(amount/100n).map(part=>part.type==="fraction"?(amount%100n).toString().padStart(2,"0"):part.value).join("");
+}

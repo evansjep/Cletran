@@ -14,7 +14,7 @@ Authority: isolated proposal under Genesis-005E–005I, on exact 005C candidate 
 
 The database remains authoritative. Queries use existing API views with invoker RLS, signed server sessions and public read-only catalogue; no privileged credentials in application. Invalid/absent other-customer record is not distinguished from a nonexistent record, and query errors do not become fake data. Only local mode permits mutation. Development-only prices and synthetic records remain labelled. Existing seven migration bytes are unchanged; no seed/config push, no hosted application or test data.
 
-Pagination is bounded, not unbounded export; changing catalogue rows between pages may shift ordering. Product search uses one selected field, not ranked multi-field search. Currency display is NGN-only for canonical Nigeria launch. Device results are charging guidance only. Order and ownership account list still returns at most 30 recent records, and address/payment/fulfillment integration or customer service activation remains future authorized work.
+Pagination is bounded, not unbounded export; changing catalogue rows between pages may shift ordering. Product search uses one selected field, not ranked multi-field search. Currency display is NGN-only for canonical Nigeria launch; exact BigInt whole/fraction formatting preserves kobo even at the safe-integer boundary. Device results are charging guidance only. Order and ownership account list still returns at most 30 recent records, and address/payment/fulfillment integration or customer service activation remains future authorized work.
 
 ## Acceptance and recovery
 

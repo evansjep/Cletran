@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { settings } from "./config";
+import { formatMinorNGN } from "./amounts";
 import { PAGE_SIZE,MAX_PAGE,likePattern,pageBounds,type Search } from "./catalogue-query";
 export type Product = {product_id:string;name:string;slug:string;category_id:string;variant_id:string;sku:string;variant_name:string;market:string;currency:string;amount_minor:number;tax_bps:number};
 export type Device={id:string;model:string;region:string};
@@ -63,4 +64,4 @@ export async function compatibility(variant:string,device:string):Promise<Compat
  }catch{return null}
 }
 export function uuid(s:string){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)}
-export function money(minor:number,currency="NGN"){if(!Number.isSafeInteger(minor)||minor<0)return "Price unavailable";try{return new Intl.NumberFormat("en-NG",{style:"currency",currency,maximumFractionDigits:2}).format(minor/100)}catch{return "Price unavailable"}}
+export const money=formatMinorNGN;
