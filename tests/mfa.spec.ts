@@ -37,6 +37,11 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await expect(page.getByRole("heading",{name:"Controlled operations."})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Receive into quarantine"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Simulated settlement review"})).toHaveCount(0);
+ await page.goto("/admin/governance");
+ await expect(page.getByRole("heading",{name:"Institutional operations."})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Return disposition"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Staff appointments"})).toHaveCount(0);
+ await expect(page.getByRole("heading",{name:"Simulated refund review"})).toHaveCount(0);
  await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
  await login();await expect(page.getByLabel("Authenticator",{exact:true})).toBeVisible();
  if(Math.floor(Date.now()/30000)===firstStep||Date.now()%30000>25000)await pause(31000-Date.now()%30000);
