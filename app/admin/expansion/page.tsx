@@ -9,7 +9,7 @@ function Command({operation,subject,label,children}:{operation:string;subject?:s
  return <form className="operation-form" action={submitExpansion}><input type="hidden" name="operation" value={operation}/><input type="hidden" name="request_key" value={randomUUID()}/>{subject&&<input type="hidden" name="subject" value={subject}/>} {children}<label>Reason<textarea name="reason" maxLength={1000} rows={2} required/></label><button className="button outline">{label}</button></form>;
 }
 function Options({items,name,label,display}:{items:Row[];name:string;label:string;display:string}){
- return <label>{label}<select name={name} required><option value="">Select</option>{items.map(r=><option key={val(r,"id")} value={val(r,"id")}>{val(r,display)||val(r,"id")}{name==="warranty"?" · "+val(r,"term_days")+" days":""}</option>)}</select></label>;
+ return <label htmlFor={"expansion-"+name}>{label}<select id={"expansion-"+name} aria-label={label} name={name} required><option value="">Select</option>{items.map(r=><option key={val(r,"id")} value={val(r,"id")}>{val(r,display)||val(r,"id")}{name==="warranty"?" · "+val(r,"term_days")+" days":""}</option>)}</select></label>;
 }
 function Evidence(){return <label>Synthetic evidence reference<input name="evidence" required placeholder="synthetic-review" maxLength={90}/></label>}
 export default async function Expansion({searchParams}:{searchParams:Promise<{notice?:string}>}){

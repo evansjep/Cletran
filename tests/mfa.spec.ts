@@ -46,9 +46,11 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await expect(page.getByRole("heading",{name:"Catalogue, access & fulfillment."})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Catalogue evidence"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Governed warehouse access"})).toHaveCount(0);
- await page.getByLabel("Category",{exact:true}).selectOption({label:"Synthetic chargers"});
- await page.getByLabel("Brand",{exact:true}).selectOption({label:"Synthetic Test Brand"});
- await page.getByLabel("Warranty",{exact:true}).selectOption({index:1});
+ await expect(page.getByRole("button",{name:"Create synthetic product draft"})).toBeVisible();
+ await expect(page.getByRole("combobox",{name:"Category",exact:true})).toBeVisible();
+ await page.getByRole("combobox",{name:"Category",exact:true}).selectOption({label:"Synthetic chargers"});
+ await page.getByRole("combobox",{name:"Brand",exact:true}).selectOption({label:"Synthetic Test Brand"});
+ await page.getByRole("combobox",{name:"Warranty",exact:true}).selectOption({index:1});
  await page.getByLabel("Product name").fill("Synthetic browser catalogue");
  await page.getByLabel("SKU",{exact:true}).fill("SYNTHETIC-BROWSER-TEST");
  await page.getByLabel("Synthetic evidence reference",{exact:true}).first().fill("synthetic-browser-evidence");
