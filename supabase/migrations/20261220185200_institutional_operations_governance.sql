@@ -43,11 +43,30 @@ create or replace function clt.has_permission(p text) returns boolean language s
  select coalesce((auth.jwt()->>'aal')='aal2',false)
  and exists(select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id' and s.user_id=clt.active_user() and (s.not_after is null or s.not_after>now()))
  and exists(select 1 from clt.staff_roles r join clt.role_permissions rp on rp.role_code=r.role_code where r.user_id=clt.active_user() and r.active and rp.permission_code=p)
- and (exists(select 1 from clt.staff_identity_bindings b join auth.mfa_factors f on f.id=b.factor_id and f.user_id=b.user_id and f.status='verified' and f.factor_type='totp' where b.user_id=clt.active_user() and b.status='active')
+ and (exists(select 1 from clt.staff_identity_bindings b join auth.mfa_factors f on f.id=b.factor_id and f.user_id=b.user_id and f.status='verified' and f.factor_type='totp' join auth.sessions bs on bs.user_id=b.user_id and bs.factor_id=b.factor_id and bs.id::text=auth.jwt()->>'session_id' and bs.aal='aal2' where b.user_id=clt.active_user() and b.status='active')
   or (p<>'roles.manage' and not exists(select 1 from clt.staff_identity_bindings b where b.user_id=clt.active_user()) and exists(select 1 from clt.activation_state where singleton and mode='synthetic_enabled')))
 $$;
 -- Legacy single-actor role mutation must not be executable by client roles.
 revoke all on function clt.set_staff_role(uuid,text,boolean,text) from public,anon,authenticated,service_role;
+-- New controlled operations are the only application-callable route to these
+-- internal commands. The owner remains able to execute domain integrity tests.
+revoke all on function clt.create_purchase_order(uuid,uuid,text,jsonb),clt.request_refund(uuid,bigint,text,text),clt.approve_refund(uuid),clt.receive_return(uuid),clt.inspect_return(uuid,boolean,text) from public,anon,authenticated,service_role;
+
+-- Serialize PO decisions against supplier suspension and enforce assignment inside the private command.
+create or replace function clt.po_transition(p uuid,target text,reason_ text) returns void language plpgsql security definer set search_path='' as $$
+declare o clt.purchase_orders%rowtype; a uuid;
+begin
+ select * into strict o from clt.purchase_orders where id=p for update;
+ if target='submitted' and o.status='draft' then a:=clt.require_warehouse(o.warehouse_id,'procurement.create');if not exists(select 1 from clt.po_lines where po_id=p) then raise exception 'empty_po';end if;
+ elsif target='approved' and o.status='submitted' then a:=clt.require_warehouse(o.warehouse_id,'procurement.approve');if a=o.created_by then raise exception 'self_approval_denied';end if;
+ elsif target='ordered' and o.status='approved' then a:=clt.require_warehouse(o.warehouse_id,'procurement.create');
+ elsif target='closed' and o.status='received' then a:=clt.require_warehouse(o.warehouse_id,'procurement.approve');
+ elsif target='cancelled' and o.status in ('draft','submitted','approved','ordered') then a:=clt.require_warehouse(o.warehouse_id,'procurement.approve');
+ else raise exception 'invalid_po_transition';end if;
+ if target in ('approved','ordered') then perform 1 from clt.suppliers where id=o.supplier_id and qualification='qualified' for share; if not found then raise exception 'supplier_not_qualified';end if;end if;
+ update clt.purchase_orders set status=target,approved_by=case when target='approved' then a else approved_by end where id=p;
+ perform clt.audit_act('procurement.transition','po',p,gen_random_uuid()::text,reason_,jsonb_build_object('to',target));
+end $$;
 
 -- Narrow extension of the existing actor-key replay authority. No second ledger.
 create function clt.execute_institutional_operation(operation_ text,request_key_ uuid,payload_ jsonb) returns jsonb
@@ -110,6 +129,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('staff-identity:'||subject_::text,0));
   if not exists(select 1 from clt.profiles where user_id=subject_ and status='active') or not exists(select 1 from auth.mfa_factors where id=factor_ and user_id=subject_ and status='verified' and factor_type='totp') then raise exception 'verified_target_factor_required' using errcode='42501';end if;
   if exists(select 1 from clt.staff_roles where user_id=subject_ and role_code='security_admin' and active) then raise exception 'governor_bootstrap_owner_only' using errcode='42501';end if;
+  if exists(select 1 from clt.staff_identity_bindings b where b.user_id=subject_ and ((b.status='active' and b.factor_id<>factor_) or (b.status='suspended' and b.factor_id=factor_))) then raise exception 'fresh_recovery_factor_required' using errcode='42501';end if;
   insert into clt.staff_appointments(user_id,factor_id,role_code,evidence_ref,requested_by) values(subject_,factor_,role_,evidence_,a) returning id into rid;
   perform clt.audit_act('identity.propose','staff_appointment',rid,request_key_::text,reason_);outcome_:=jsonb_build_object('id',rid);
  when 'identity.approve' then
@@ -149,8 +169,8 @@ begin
   if not exists(select 1 from clt.warehouses where id=w and enabled and market='NG') or not exists(select 1 from clt.variants vv join clt.products pp on pp.id=vv.product_id where vv.id=v and vv.enabled and pp.status in ('approved','published')) then raise exception 'invalid_purchase_target';end if;
   perform 1 from clt.suppliers where id=sid and qualification='qualified' for share; if not found then raise exception 'supplier_not_qualified';end if;
   rid:=clt.create_purchase_order(sid,w,'NGN',jsonb_build_array(jsonb_build_object('variant_id',v,'qty',q,'unit_minor',cost_)));
-  outcome_:=jsonb_build_object('id',rid);
- when 'return.receive' then perform clt.receive_return(subject_);outcome_:=jsonb_build_object('status','received');
+  perform clt.audit_act('procurement.draft.controlled','po',rid,request_key_::text,reason_);outcome_:=jsonb_build_object('id',rid);
+ when 'return.receive' then perform clt.receive_return(subject_);perform clt.audit_act('return.receive.controlled','return',subject_,request_key_::text,reason_);outcome_:=jsonb_build_object('status','received');
  when 'return.inspect' then perform clt.inspect_return(subject_,target_='accepted',reason_);outcome_:=jsonb_build_object('status',case when target_='accepted' then 'restocked' else 'damaged' end);
  when 'care.transition' then
   select status into strict current_status from clt.support_cases where id=subject_ for update;
@@ -168,7 +188,7 @@ begin
   outcome_:=jsonb_build_object('id',rid,'status','requested');
  when 'refund.approve_return' then
   if not exists(select 1 from clt.return_refunds where refund_id=subject_) then raise exception 'controlled_return_refund_required';end if;
-  perform clt.approve_refund(subject_);outcome_:=jsonb_build_object('status','approved');
+  perform clt.approve_refund(subject_);perform clt.audit_act('refund.approve.controlled','refund',subject_,request_key_::text,reason_);outcome_:=jsonb_build_object('status','approved');
  end case;
  insert into clt.operation_receipts(actor_id,request_key,operation,payload_hash,outcome) values(a,request_key_,operation_,fingerprint,outcome_);
  return outcome_;
