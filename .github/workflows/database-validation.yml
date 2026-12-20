@@ -14,6 +14,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts -p test_simulated_payment.py -v
       - run: python3 -m unittest discover -s scripts -p test_database_lint.py -v
+      - run: python3 -m unittest discover -s scripts -p test_catalogue_recovery.py -v
   local-supabase:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -58,6 +59,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/edge_cases.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/storage.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/security_activation.sql
+      - name: Synthetic reference recovery rehearsal
+        run: python3 scripts/rehearse_catalogue_recovery.py
       - name: Advisor and lint evidence
         run: |
           # The CLI may exit zero while emitting ERROR diagnostics; inspect output.
