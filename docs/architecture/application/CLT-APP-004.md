@@ -49,3 +49,8 @@ Proposed bounded local successor to independently accepted PR #8. The existing s
 Frontend: `/admin/governance` uses session-verified server actions and the shared operation replay authority. It provides bounded queues for appointments, supplier decisions, draft procurement, return disposition, care cases, refund review and reconciliation exceptions. Source-of-truth decisions remain in PostgreSQL. It does not expose factor secrets, customer descriptions, supplier contacts or settlement identifiers. Unit tests, signed API synthetic flows and browser role-gated navigation are required; source changes alone do not establish acceptance. No hosted writes, migrations, deployment or merge.
 
 **Recovery and approval:** The only enabled write mode is owner-controlled synthetic activation, preserved from preceding migrations. Production staff onboarding and evidence validation remain blocked; the hosted database must not receive this migration before a separately approved native dry-run, backup/recovery assessment and exact-candidate independent acceptance. Production identity proofing and recovery operation, browser mutation depth and production payment settlement remain subject to further validation.
+
+
+### Genesis-005Y–005AC controlled continuation
+
+Scope: evidence-backed catalogue drafts, governed warehouse assignment/revocation, simulated fulfillment lifecycle and organization-scoped quote workflow. Shared replay, authoritative inventory, immutable commercial snapshots and local synthetic activation remain canonical. No publication, contract, spending, hosted changes, provider integration, deployment or merge. Exact-candidate CI and independent review are required.
