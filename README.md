@@ -42,6 +42,15 @@ Additional: [competitive evidence](docs/intelligence/competitive-evidence.md), [
 
 ## Development and governance
 
-This is a documentation foundation, not a running storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. No package installation, hosted database or deployment needed. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
+This is an institutional documentation foundation with an isolated fixture-driven design prototype, not an operational storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. No package installation, hosted database or deployment needed. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
 
-Current stage: G03 architecture candidate, G01–G03 evidence and unresolved decisions documented, G04 engineering/G05 validation/G06 market launch not initiated. [Governance](docs/governance/CLT-020.md) and [acceptance](docs/governance/CLT-023.md) control stage transitions. Report security concerns privately to the maintainer; do not post exploit details, keys or private records in public issues. No new license or legal ownership claim is created by this candidate.
+Current stage: G03 architecture candidate; the reversible CLT–GENESIS–003 design candidate adds prototype engineering only. Production G04 engineering, G05 acceptance and G06 market launch remain unauthorized. [Governance](docs/governance/CLT-020.md) and [acceptance](docs/governance/CLT-023.md) control stage transitions. Report security concerns privately to the maintainer; do not post exploit details, keys or private records in public issues. No new license or legal ownership claim is created by this candidate.
+
+
+## CLT–GENESIS–003 — Design review candidate
+
+Stacked on the unaccepted Genesis-002 candidate; no permanent brand or production architecture approved. Six original SVG alternatives, three chromatic directions, provisional typography, shared semantic tokens, reusable UI and fixture-driven storefront, device discovery, cart/checkout, account, business and read-only administrative mock. No live inventory, authentication, payments, customer records or deployment.
+
+See the [17 design specifications and intelligence register](docs/design-system/README.md), [local preview instructions](design-preview/README.md), and [design acceptance register](docs/design-system/CLT-DES-017.md). From repository root serve the prototype locally with `python3 -m http.server 8765 --bind 127.0.0.1`; open http://127.0.0.1:8765/design-preview/. Run `node --test scripts/validate_design.mjs` and `python3 scripts/validate_foundation.py`. Browser review suite and CI attempt are separate; consult exact candidate checks. No real purchasing or personal information.
+
+The product authority remains CLT-006; the commerce and data architecture remain CLT-011/013/016. The static isolated review implementation is not a competing application, permanent frontend stack, database or auth system.

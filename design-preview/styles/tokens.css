@@ -1,0 +1,13 @@
+/* CLT-DES v0.1 provisional. Primitive -> semantic -> component. No permanent brand approval. */
+@font-face{font-family:Manrope;src:url('../assets/manrope-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url('../assets/manrope-bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{
+ --ink:#172321;--paper:#f8faf8;--white:#fff;--teal:#14665c;--teal-deep:#104b44;--teal-pale:#e4f1ec;--slate:#465751;--muted:#53625e;--line:#d5ddd8;--line-strong:#788982;--warm:#eeece7;--error:#942b2b;--error-surface:#f9e8e5;--warn:#754b05;--warn-surface:#fcf2dc;--success:#166238;
+ --background:var(--paper);--surface:var(--white);--surface-alt:#f0f3f0;--text:var(--ink);--text-secondary:var(--slate);--text-muted:var(--muted);--border:var(--line);--control-border:var(--line-strong);--interactive:var(--teal);--interactive-hover:var(--teal-deep);--on-interactive:var(--white);--focus:#1c6b9b;--focus-inverse:#b8e8ff;--status-success:var(--success);--status-warning:var(--warn);--status-error:var(--error);--status-neutral:var(--muted);
+ --font-body:Manrope,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-mono:ui-monospace,'SFMono-Regular',Consolas,monospace;
+ --fs-xs:.8125rem;--fs-sm:.875rem;--fs-base:1rem;--fs-lg:1.125rem;--fs-xl:1.375rem;--fs-h2:clamp(1.5rem,2.5vw,2.125rem);--fs-hero:clamp(2.125rem,4.4vw,3.75rem);
+ --leading-tight:1.12;--leading-body:1.55;--tracking-tight:-.045em;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;--sp-16:64px;--radius-sm:6px;--radius:12px;--radius-lg:20px;--pill:999px;--shadow:0 8px 24px rgba(23,35,33,.08);--max:1320px;--target:44px;--duration:160ms;
+ --button-bg:var(--interactive);--button-fg:var(--on-interactive);--card-surface:var(--surface);--card-media:var(--warm);
+ color-scheme:light;
+}
+[data-theme="dark"]{--background:#12201e;--surface:#1b2b28;--surface-alt:#243633;--text:#f8faf8;--text-secondary:#ccd8d2;--text-muted:#b7c9c2;--border:#415752;--control-border:#89a19a;--interactive:#a8e0d0;--interactive-hover:#d3f2e8;--on-interactive:#102a24;--focus:#b8e8ff;--status-success:#98e4ae;--status-warning:#f6db9b;--status-error:#ffc0b8;color-scheme:dark}
