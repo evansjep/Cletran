@@ -44,6 +44,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/transactional.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/storage.sql
           python3 scripts/test_concurrency.py
+          psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/performance_smoke.sql
       - name: Reconstruct clean database and repeat tests
         run: |
           supabase db reset --local

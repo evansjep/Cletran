@@ -8,7 +8,7 @@
 - Base Genesis-002 PR #1 (unmerged), 6f548158e4f458897d3469bf7cc35212179d2f79; Genesis-003 PR #2 (unmerged) d57980f14131a0f94f7258805748b9b929d7897e is a sibling. Its prior CI run 50558694228 passed 98 viewport checks, 8 journeys and 9 Node tests; it is not database evidence.
 - No dedicated Cletran project found via read-only connected project list. Do not use unrelated projects.
 - Pin CLI 3.7.0 (2026-12-17), Linux AMD64 release SHA-256 d2e87eaf79f96dce47c3fbfb116e0e83afdd8d4bc8c5ef83261d4eb074e6b3c1; confirm local version and Docker requirements. PostgreSQL 17. Shared authoring workspace lacked CLI/PG/Docker; exact-head CI attempts local runtime.
-- The four migrations are manually versioned standard SQL files because authoring CLI unavailable. Nothing has been applied to hosted systems. Seed enables synthetic NG retail locally only, users have no actual passwords; exclude seed during any future hosted activation.
+- The five migrations are manually versioned standard SQL files because authoring CLI unavailable. Nothing has been applied to hosted systems. Seed enables synthetic NG retail locally only, users have no actual passwords; exclude seed during any future hosted activation.
 
 ## Commands
 
@@ -42,3 +42,4 @@ No production credentials, hosted Auth, live webhook, real order or supplier con
 Official guidance: [Supabase local development](https://supabase.com/docs/guides/local-development), [migrations](https://supabase.com/docs/guides/deployment/database-migrations), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Storage access control](https://supabase.com/docs/guides/storage/security/access-control), [testing](https://supabase.com/docs/guides/local-development/testing/overview), [backups](https://supabase.com/docs/guides/platform/backups), [changelog](https://supabase.com/changelog). Accessed 2026-12-20.
 
 CLI v3 migration reference: [Migrating to Supabase CLI v3](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3). Initial CI run 50562326632 rejected the deprecated inbucket configuration before starting PostgreSQL. It was replaced by local_smtp and config validation added; the initial failure is retained as evidence, not hidden.
+

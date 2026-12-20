@@ -20,6 +20,10 @@ Baseline Genesis-002 6f548158e4f458897d3469bf7cc35212179d2f79; branch foundation
 
 A repository: verify diff/base/head. B reproducibility: two resets. C identity/D catalogue/E inventory/F commerce/G payment/H fulfillment/I security/J recovery: assess test evidence and gaps per document. K CI: exact head all required jobs. L independent: separate authorized reviewer; M founder: explicit approvals. Unverified is BLOCKED, observed failure FAIL. Author evidence is not independent review. No production or hosted acceptance claimed.
 
+## Operational command addendum
+
+Five ordered migrations; the revised exact-head CI includes simulated settlement, ledger matching, organization/customer isolation and support/rights commands. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Freeze exact SHA, record logs, resolve observed failures, seek independent reviewer and founder approval. Unimplemented capabilities remain blocked at corresponding full-scope gates.

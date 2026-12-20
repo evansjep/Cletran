@@ -20,6 +20,10 @@ FKs, unique keys and selective indexes cover product/category, compatibility lat
 
 No speculative scale claims. Proposed targets: catalogue read p95 <250ms DB time on 10k variants; compatibility p95 <150ms; checkout p95 <500ms excluding providers under controlled concurrency; benchmark with generated synthetic workload and EXPLAIN (ANALYZE, BUFFERS). Current tiny fixtures prove invariants, not these targets. Keyset page orders by created_at/id when implementing API. More indexes need evidence.
 
+## Operational command addendum
+
+performance_smoke.sql executes EXPLAIN ANALYZE BUFFERS against tiny synthetic fixtures in CI; no scale benchmark is implied. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Record engine/version, rows, plans, concurrency and latency; run load/recovery in isolated environment. Production telemetry and query monitoring deferred.

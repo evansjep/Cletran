@@ -20,6 +20,10 @@ Nigeria Data Protection Act 2023 identifies lawful basis, transparency and data 
 
 Technical recommendations: map purpose/lawful basis, disclose processors/transfers and retention, obtain valid consent where applicable, review cross-border safeguards, establish secure access/correction/deletion exports, delete only non-required data and preserve required financial/audit integrity. Nigeria consumer protection, taxation, product safety/import and warranty obligations require qualified local review. No legal compliance certification; synthetic tax rate not prescribed.
 
+## Operational command addendum
+
+request_privacy now creates an authenticated request record; processing of legal rights remains an operational workflow. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Document data inventory, privacy notice, DPA, retention/rights process, legal approvals and data breach response before real customer data.

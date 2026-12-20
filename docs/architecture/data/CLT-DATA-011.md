@@ -18,7 +18,11 @@ postings records one positive balanced debit-credit pair with unique source key,
 
 ## Requirements, risks and remediation
 
-This is a limited commerce liability subledger, not statutory accounting and not revenue recognition. Settlement import, fees, taxes, COGS, supplier payable, FX, revenue posting and bank matching are not yet command-implemented. Restrict control adjustments and require reviewed compensations; reconciliation operator must match external records when authorized.
+This is a limited commerce liability subledger, not statutory accounting and not revenue recognition. Batch settlement import, actual fees/taxes, COGS, supplier payable, FX, revenue posting and bank matching are not yet command-implemented. Restrict control adjustments and require reviewed compensations; reconciliation operator must match external records when authorized.
+
+## Operational command addendum
+
+record_simulated_settlement matches one captured order net of completed refunds, gross = fee + net, and creates immutable cash/fee pair postings once. Mismatches become exceptions. Actual batch settlement, COGS and statutory records remain blocked. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
 
 ## Acceptance criteria
 

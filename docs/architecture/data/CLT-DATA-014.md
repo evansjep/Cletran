@@ -20,6 +20,10 @@ Warranty policy revisions are immutable; order line references policy and shipme
 
 No product serial registration, actual repair case, replacement workflow, document upload or optional protection product activated. Manufacturer/supplier/Cletran issuer categories are distinct. Dispatch start is a simulation; actual start and terms require jurisdictional review. Do not claim insurance or manufacturer authorization.
 
+## Operational command addendum
+
+save_device and open_support_case are now command-implemented with ownership checks. No real warranty promise. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Test own ownership and cross-customer isolation; verify warranty end derived from immutable policy. Extend support command, evidence retention and claim status before customer enrollment.

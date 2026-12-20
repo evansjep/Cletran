@@ -18,7 +18,11 @@ Supplier qualification and manufacturer evidence precede commitment. Suppliers, 
 
 ## Requirements, risks and remediation
 
-Independent QA disposition unquarantines accepted stock or marks damage. Landed cost records are modeled but allocation/FX/AP posting and draft PO creation UI/commands are not complete; supplier contracts and real invoices remain private. No supplier portal permissions active.
+Independent QA disposition unquarantines accepted stock or marks damage. Landed cost records are modeled but allocation/FX/AP posting and PO creation UI remain incomplete; supplier contracts and real invoices remain private. No supplier portal permissions active.
+
+## Operational command addendum
+
+create_purchase_order now creates a validated draft and lines via a scoped staff function. Supplier qualification and financial AP integration remain separate. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
 
 ## Acceptance criteria
 

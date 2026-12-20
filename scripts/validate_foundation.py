@@ -51,7 +51,7 @@ for p in data_docs:
     assert p.relative_to(root).as_posix() in readme
     assert len(content.split())>=145
 migrations=sorted(p for p in paths if p.parent==root/'supabase'/'migrations')
-assert len(migrations)==4
+assert len(migrations)==5
 assert all(re.fullmatch(r'\d{14}_[a-z_]+\.sql',p.name) for p in migrations)
 assert all(p.read_text().strip().lower().endswith('commit;') for p in migrations)
 print(f'PASS: {len(data_docs)} Genesis-004 data specifications and {len(migrations)} ordered SQL migrations indexed (structure only).')

@@ -20,6 +20,10 @@ stock_movements are append-only with unique command key, source, reason and sign
 
 Checkout locks candidate variant rows and then stock rows in variant order. Commit stock and order atomically; rollback on constraint failure. Reservations expire after 15 minutes, explicit service command releases bounded due orders; scheduler not yet configured. No client stock updates. Transfers, in-transit, physical counts and governed write-offs remain future commands.
 
+## Operational command addendum
+
+stock_reconciliation compares every cached balance with summed movement deltas; it is a private security-invoker view. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Concurrent two-connection test must admit one of two quantities 4 against stock 5, no negative, orphan order or duplicate hold. Reconcile sums to balance and document deadlock retry policy.

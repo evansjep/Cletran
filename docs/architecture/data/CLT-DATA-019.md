@@ -20,6 +20,10 @@ Ordered timestamp SQL files in supabase/migrations, local config and reproducibl
 
 After acceptance never edit applied migration; add reviewed forward migration. Reset is local disposable only. No `supabase link`, `db push`, hosted reset or secret output. Separate environments; production seed disabled; enable markets only via authorized operational configuration. Generated database TypeScript deferred to G005 pending actual schema verification.
 
+## Operational command addendum
+
+The fifth ordered migration contains operational commands. In the initial candidate no migration was applied to a hosted instance. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
 Clean initialization twice, schema inventory and exact Git SHA; failure stops rollout. Before hosted promotion verify project ref, migration history, approved backup and rollback plan.

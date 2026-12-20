@@ -20,9 +20,13 @@ PostgreSQL 17 is the single proposed transaction authority. Supabase Auth owns i
 
 Keep domain joins in one database and execute mutations through small commands. Markets and channels ship disabled; local fixtures enable NG retail only. No production connection, identity or storage setup is authorized. Database command transport is a remaining application decision.
 
+## Operational command addendum
+
+A fifth forward migration adds scoped operational commands and the settlement record; it is included in clean construction. [Migration 05](../../../supabase/migrations/20261220010005_operational_commands.sql).
+
 ## Acceptance criteria
 
-Four migrations install from an empty local stack; compare schema/grants and exact versions. Required next: approved environment, verified connection identity, independent review and recovery rehearsal.
+Five migrations install from an empty local stack; compare schema/grants and exact versions. Required next: approved environment, verified connection identity, independent review and recovery rehearsal.
 
 Runtime evidence: [transactional tests](../../../supabase/tests/transactional.sql), [storage tests](../../../supabase/tests/storage.sql), [concurrency harness](../../../scripts/test_concurrency.py), [CI workflow](../../../.github/workflows/database-validation.yml). Author tests and exact-head CI are distinct from independent acceptance.
 

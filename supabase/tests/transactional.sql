@@ -106,6 +106,30 @@ set local role service_role;
 select pg_temp.check_(clt.apply_payment_event('failed',:'ref3','failure',500000,'NGN')='applied','failed payment releases stock');
 reset role;
 select pg_temp.check_((select reserved=1 from clt.stock_balances),'failed and cancelled reservations released');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000013"}';
+select pg_temp.check_(clt.record_simulated_settlement(:'ord','bad-settlement','NGN',1,0,1)='exception','settlement mismatch recorded');
+select pg_temp.check_(clt.record_simulated_settlement(:'ord','good-settlement','NGN',900000,15000,885000)='matched','settlement after partial refund matched');
+select pg_temp.check_(clt.record_simulated_settlement(:'ord','good-settlement','NGN',900000,15000,885000)='matched','settlement retry');
+select clt.create_purchase_order('50000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','NGN','[{"variant_id":"30000000-0000-4000-8000-000000000001","qty":1,"unit_minor":200000}]') as draft_po \gset
+reset role;
+select pg_temp.check_((select count(*)=1 from clt.po_lines where po_id=:'draft_po'),'draft PO with validated line');
+select pg_temp.check_((select count(*)=2 from clt.postings where source_key like 'settlement-%'),'one settlement net/fee posting pair each');
+select pg_temp.check_((select bool_and(ledger_matches) from clt.stock_reconciliation),'ledger and stock balances reconcile');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+select clt.save_device('60000000-0000-4000-8000-000000000003');
+select id as own from api.ownership limit 1 \gset
+select clt.open_support_case('warranty',:'own','Synthetic support') as support \gset
+select clt.request_privacy('access');
+select pg_temp.check_((select count(*)=1 from clt.saved_devices),'saved device owned');
+select pg_temp.check_((select count(*)=1 from clt.support_cases),'warranty support owned');
+set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select pg_temp.check_((select count(*)=0 from clt.support_cases),'cross-customer case denial');
+select pg_temp.reject_(format('select clt.open_support_case(''warranty'',%L,''not mine'')',:'own'),'42501');
+reset role;
+select pg_temp.reject_('insert into clt.prices(variant_id,market,channel,currency,amount_minor,valid_from,valid_until,approved_by) values(''30000000-0000-4000-8000-000000000001'',''NG'',''retail'',''NGN'',1,''2025-01-01'',''2026-01-01'',''00000000-0000-4000-8000-000000000003'')','23P01');
+select pg_temp.reject_('insert into clt.cart_items(cart_id,variant_id,qty) values(gen_random_uuid(),''30000000-0000-4000-8000-000000000001'',1)','23503');
 select pg_temp.check_((select count(*)=0 from pg_tables t where schemaname='clt' and not rowsecurity),'all domain tables RLS-enabled');
 select pg_temp.check_((select count(*)=0 from information_schema.role_table_grants where table_schema='clt' and grantee in ('anon','authenticated') and privilege_type in ('INSERT','UPDATE','DELETE','TRUNCATE')),'no direct public mutation grants');
 select pg_temp.reject_('update clt.stock_movements set reason=''tamper''','55000');
