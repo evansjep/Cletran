@@ -8,7 +8,7 @@ Begin as a carefully curated, accessories-first merchant, validate quality, cont
 
 ## Architecture
 
-A proposed modular Next.js/TypeScript surface with a single PostgreSQL/Supabase authority, one catalogue and stock ledger, verified payments and audited role boundaries. Adopt a stack only after architecture and commercial review; no deployed infrastructure or application code exists in this foundation candidate. Production hosting must be commercially permitted. Reproducible local/CI tests and security review are required for future software.
+A proposed modular Next.js/TypeScript surface with a single PostgreSQL/Supabase authority, one catalogue and stock ledger, verified payments and audited role boundaries. Adopt a stack only after architecture and commercial review; no production deployment exists; this branch adds a scoped local application candidate. Production hosting must be commercially permitted. Reproducible local/CI tests and security review are required for future software.
 
 ## Institutional knowledge system
 
@@ -42,6 +42,40 @@ Additional: [competitive evidence](docs/intelligence/competitive-evidence.md), [
 
 ## Development and governance
 
-This is a documentation foundation, not a running storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. No package installation, hosted database or deployment needed. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
+The institutional foundation has an isolated Genesis-004 database engineering candidate and a reversible local Next.js application. It is not a live storefront. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Start from the verified default branch and a scoped, isolated working branch; review decisions before changes. Run `python3 scripts/validate_foundation.py` to check document structure, local links and public scope. The institutional document check needs no hosted database. Local database runtime additionally requires Docker, PostgreSQL client and the pinned Supabase CLI. A draft PR is a review candidate; independent acceptance and explicit founder merge authorization required.
 
-Current stage: G03 architecture candidate, G01–G03 evidence and unresolved decisions documented, G04 engineering/G05 validation/G06 market launch not initiated. [Governance](docs/governance/CLT-020.md) and [acceptance](docs/governance/CLT-023.md) control stage transitions. Report security concerns privately to the maintainer; do not post exploit details, keys or private records in public issues. No new license or legal ownership claim is created by this candidate.
+Current stage: G03 architecture candidate remains unaccepted; G04 engineering is scoped to an isolated, reversible local candidate. G05 independent validation and G06 market launch remain blocked. [Governance](docs/governance/CLT-020.md) and [acceptance](docs/governance/CLT-023.md) control stage transitions. Report security concerns privately to the maintainer; do not post exploit details, keys or private records in public issues. No new license or legal ownership claim is created by this candidate.
+
+## Genesis-004 commerce data foundation
+
+Branch is based directly on Genesis-002; Genesis-003 brand/design remains a separate unmerged sibling. No production deployment. No live providers. For local commands and evidence, see [local database runbook](docs/architecture/data/local-database-runbook.md).
+
+| Document | Scope |
+|---|---|
+| CLT-DATA-001 | [Database Architecture](docs/architecture/data/CLT-DATA-001.md) |
+| CLT-DATA-002 | [Domain Ownership and Schema Boundaries](docs/architecture/data/CLT-DATA-002.md) |
+| CLT-DATA-003 | [Identity and Authorization](docs/architecture/data/CLT-DATA-003.md) |
+| CLT-DATA-004 | [Catalogue Architecture](docs/architecture/data/CLT-DATA-004.md) |
+| CLT-DATA-005 | [Compatibility Intelligence](docs/architecture/data/CLT-DATA-005.md) |
+| CLT-DATA-006 | [Pricing and Commercial Authority](docs/architecture/data/CLT-DATA-006.md) |
+| CLT-DATA-007 | [Procurement Infrastructure](docs/architecture/data/CLT-DATA-007.md) |
+| CLT-DATA-008 | [Inventory Ledger](docs/architecture/data/CLT-DATA-008.md) |
+| CLT-DATA-009 | [Commerce Transaction Architecture](docs/architecture/data/CLT-DATA-009.md) |
+| CLT-DATA-010 | [Payment Infrastructure](docs/architecture/data/CLT-DATA-010.md) |
+| CLT-DATA-011 | [Financial Reconciliation](docs/architecture/data/CLT-DATA-011.md) |
+| CLT-DATA-012 | [Fulfillment Architecture](docs/architecture/data/CLT-DATA-012.md) |
+| CLT-DATA-013 | [Returns and Refunds](docs/architecture/data/CLT-DATA-013.md) |
+| CLT-DATA-014 | [Ownership and Warranty](docs/architecture/data/CLT-DATA-014.md) |
+| CLT-DATA-015 | [Business Account Infrastructure](docs/architecture/data/CLT-DATA-015.md) |
+| CLT-DATA-016 | [Storage Security](docs/architecture/data/CLT-DATA-016.md) |
+| CLT-DATA-017 | [Audit and Governance](docs/architecture/data/CLT-DATA-017.md) |
+| CLT-DATA-018 | [Privacy and Data Protection](docs/architecture/data/CLT-DATA-018.md) |
+| CLT-DATA-019 | [Migration Governance](docs/architecture/data/CLT-DATA-019.md) |
+| CLT-DATA-020 | [Database Performance](docs/architecture/data/CLT-DATA-020.md) |
+| CLT-DATA-021 | [Infrastructure Recovery](docs/architecture/data/CLT-DATA-021.md) |
+| CLT-DATA-022 | [Integration Contracts](docs/architecture/data/CLT-DATA-022.md) |
+| CLT-DATA-023 | [Database Acceptance Register](docs/architecture/data/CLT-DATA-023.md) |
+
+## Local commerce application integration
+
+[CLT-APP-001](docs/architecture/application/CLT-APP-001.md) describes the application dependency and transport boundaries. Follow the [local application runbook](docs/architecture/application/local-application-runbook.md) for local setup and testing. Native database and browser acceptance are separate CI gates. Hosted development is read-only; production changes and merges require separate authorization.

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Footer(){return <footer><div className="wrap footer-inner"><div><img src="/brand/lockup.svg" alt="Cletran" width={153} height={35}/><p>Technology, made dependable.</p></div><nav aria-label="Footer"><Link href="/">The institution</Link><Link href="/shop">Catalogue</Link><Link href="/account">My account</Link><Link href="/cart">Cart</Link></nav><p className="muted small">Development environment. Concept imagery and synthetic records are not evidence of actual stock, warranty or service.</p></div></footer>}

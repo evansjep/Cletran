@@ -1,0 +1,14 @@
+import Link from "next/link";
+import { catalogue,money } from "@/lib/catalogue";
+import Image from "next/image";
+export const dynamic="force-dynamic";
+export default async function Shop({searchParams}:{searchParams:Promise<{q?:string;sort?:string}>}){
+ const params=await searchParams;const q=typeof params.q==="string"?params.q.trim().slice(0,80):"";
+ const sort=params.sort==="price-low"?"price-low":params.sort==="price-high"?"price-high":"name";
+ const result=await catalogue();const rows=result.data.filter(p=>[p.name,p.variant_name,p.sku].some(v=>v.toLowerCase().includes(q.toLowerCase())));
+ if(sort==="price-low")rows.sort((a,b)=>a.amount_minor-b.amount_minor);
+ if(sort==="price-high")rows.sort((a,b)=>b.amount_minor-a.amount_minor);
+ return <><section className="shop-hero"><div className="wrap shop-intro"><div><p className="eyebrow">CLETRAN SHOP</p><h1>Find what fits.</h1><p>Explore technology through clear product information and device compatibility.</p></div><Image src="/concept/concept-hero.webp" alt="Concept image of charging accessories" width={850} height={540} className="cover"/></div></section><section className="wrap section"><div className="section-head"><h2>Catalogue</h2><p>{result.state==="ready"?rows.length+" product variant"+(rows.length===1?"":"s")+" in the development catalogue":"Catalogue connection"}.</p></div><form className="filter" method="get"><label>Search catalogue<input name="q" defaultValue={q} placeholder="Product or SKU"/></label><label>Sort<select name="sort" defaultValue={sort}><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label><button className="button" type="submit">Search</button></form>
+ {result.state!=="ready"?<div className="panel" role="status"><h3>{result.state==="unconfigured"?"Local database not configured":"Catalogue not available yet"}</h3><p>{result.state==="unconfigured"?"Connect the local Supabase stack using the repository runbook.":"The approved catalogue schema has not been activated or cannot be reached. No products or prices are invented."}</p></div>:rows.length===0?<div className="panel"><h3>No products found</h3><p>Try another search or return when products have been published.</p><Link href="/shop">Clear search</Link></div>:<div className="products">{rows.map(p=><article className="product" key={p.variant_id}><div className="product-media" aria-hidden="true"><span>{p.sku.startsWith("TEST")?"Synthetic fixture":"No product image"}</span></div><div className="product-info"><p className="small muted">{p.sku}</p><h3>{p.name}</h3><p>{p.variant_name}</p><strong>{money(p.amount_minor,p.currency)}</strong><Link href={"/shop/"+p.variant_id} className="button outline">Product details</Link></div></article>)}</div>}
+ </section></>
+}
