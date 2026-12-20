@@ -38,3 +38,5 @@ Runtime evidence: [transactional tests](../../../supabase/tests/transactional.sq
 ## Revision history
 
 - 2026-12-20: initial version under mandate Genesis-004; no hosted/production authority.
+
+Extended suite: [edge cases](../../../supabase/tests/edge_cases.sql) verifies live-session requirement, blocked publication, separate authorized publication, timed-out reservation release, late callback, payload conflict and catalogued function/view privileges. Run twice on reconstructed local stack. SQL claim injection remains restricted to synthetic tests.

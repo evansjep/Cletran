@@ -21,6 +21,7 @@ supabase db reset --local
 supabase migration list --local
 export CLETRAN_LOCAL_DSN=postgresql://postgres:postgres@127.0.0.1:54322/postgres
 psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/transactional.sql
+psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/edge_cases.sql
 psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/storage.sql
 python3 scripts/test_concurrency.py
 python3 -m unittest discover -s scripts -p test_simulated_payment.py -v
