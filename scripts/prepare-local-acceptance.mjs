@@ -219,7 +219,7 @@ const reviewCommand=command("catalogue.transition",{product:draft,target:"under_
 assert.ok((await operator.api.rpc("submit_operation",reviewCommand)).error);
 assert.ok((await operator.api.rpc("staff_supply_queue")).error);
 async function stepUp(actor){
- const factor=await ok(actor.c.auth.mfa.enroll({factorType:"totp"}));
+ const factor=await ok(actor.c.auth.mfa.enroll({factorType:"totp",friendlyName:"Synthetic "+randomUUID()}));
  if(Date.now()%30000>25000)await new Promise(r=>setTimeout(r,31000-Date.now()%30000));
  await ok(actor.c.auth.mfa.challengeAndVerify({factorId:factor.id,code:syntheticTotp(factor.totp.secret)}));
  assert.equal((await ok(actor.c.auth.mfa.getAuthenticatorAssuranceLevel())).currentLevel,"aal2");
