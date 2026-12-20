@@ -81,3 +81,5 @@ Branch is based directly on Genesis-002; Genesis-003 brand/design remains a sepa
 [CLT-APP-001](docs/architecture/application/CLT-APP-001.md) describes the application dependency and transport boundaries. Follow the [local application runbook](docs/architecture/application/local-application-runbook.md) for local setup and testing. Native database and browser acceptance are separate CI gates. Hosted development is read-only; production changes and merges require separate authorization.
 
 Security remediation candidate: [CLT-APP-002](docs/architecture/application/CLT-APP-002.md) defines live-session private reads, database-enforced default read-only activation, narrow draft migration ACLs and isolated reconciliation. No hosted activation, backup acceptance or merge is implied.
+
+Progressive local commerce and recovery candidate: [CLT-APP-003](docs/architecture/application/CLT-APP-003.md) records Genesis-005E–005I scoped recovery rehearsal, paginated discovery, device evidence, itemized order records and warranty ownership. Hosted preflight gates are not waived.
