@@ -66,3 +66,50 @@ test("native ownership record is visible only to its owner",async({page})=>{
  await page.getByLabel("Email").fill("api-b@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");await page.getByRole("button",{name:"Sign in",exact:true}).click();await expect(page.getByRole("heading",{name:"My Cletran."})).toBeVisible();
  expect(href).toBeTruthy();await page.goto(href!);await expect(page.getByText("Synthetic warranty; no real coverage",{exact:true})).toHaveCount(0);await expect(page.getByText("This page could not be found.",{exact:false})).toBeVisible();
 });
+
+test("native comparison and technology-set review use recorded specifications",async({page})=>{
+ test.skip(!native,"Requires isolated typed specification fixtures");
+ await page.goto("/shop");
+ await page.getByRole("checkbox",{name:/TEST-CHARGER/}).check();
+ await page.getByRole("checkbox",{name:/TEST-PAGE-01/}).check();
+ await page.getByRole("link",{name:"Compare 2 products"}).click();
+ await expect(page.getByRole("heading",{name:"Compare technology."})).toBeVisible();
+ await expect(page.getByText("30 W",{exact:true})).toBeVisible();
+ await expect(page.getByText("18 W",{exact:true})).toBeVisible();
+ await expect(page.getByText("No",{exact:true})).toBeVisible();
+ await expect(page.getByText("Not recorded",{exact:true}).first()).toBeVisible();
+ for(const width of [320,360,390,430,768,1024,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
+ await page.setViewportSize({width:390,height:900});
+ await page.getByRole("link",{name:"Review as a technology set"}).click();
+ await page.getByLabel("Select device").selectOption({label:"Demo A · NG"});
+ await page.getByRole("button",{name:"Review charging"}).click();
+ await expect(page.getByRole("status")).toContainText("Unverified");
+ await expect(page.getByText("Estimated one-of-each total:",{exact:false})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+ await page.goto("/shop/30000000-0000-4000-8000-000000000001?device=60000000-0000-4000-8000-000000000003&feature=physical_fit");
+ await expect(page.getByRole("status")).toContainText("Unverified");
+ await expect(page.getByText("30 W",{exact:true})).toBeVisible();
+ await page.goto("/shop/compare?items=invalid");await expect(page.getByRole("status")).toContainText("Comparison unavailable");
+});
+test("native care isolation and staff denial",async({page})=>{
+ test.skip(!native,"Requires local synthetic care accounts");
+ await page.goto("/login");
+ await page.getByLabel("Email").fill("api-a@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");
+ await page.getByRole("button",{name:"Sign in",exact:true}).click();
+ await page.getByRole("link",{name:"Care and return records"}).click();
+ await expect(page.getByText("warranty · open",{exact:true})).toBeVisible();
+ await expect(page.getByText("Quantity 1 · requested",{exact:true})).toBeVisible();
+ await expect(page.getByText("Synthetic private description")).toHaveCount(0);
+ await page.goto("/admin");await expect(page.getByRole("heading",{name:"Staff operations unavailable"})).toBeVisible();
+ await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
+ await page.getByLabel("Email").fill("api-b@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");
+ await page.getByRole("button",{name:"Sign in",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"My Cletran."})).toBeVisible();
+ await page.goto("/account/care");await expect(page.getByText("No recorded support cases.")).toBeVisible();await expect(page.getByText("No recorded returns.")).toBeVisible();
+});
+
+test("disconnected comparison and admin fail closed",async({page})=>{
+ test.skip(native,"Disconnected-only gate");
+ await page.goto("/shop/compare?items=invalid");await expect(page.getByRole("status")).toContainText("Comparison unavailable");
+ await page.goto("/admin");await expect(page).toHaveURL(/\/login\?notice=local-only/);
+});
