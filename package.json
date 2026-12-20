@@ -1,0 +1,32 @@
+{
+  "name": "cletran",
+  "version": "0.5.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@supabase/supabase-js": "2.120.1",
+    "@supabase/ssr": "0.12.7"
+  },
+  "devDependencies": {
+    "supabase": "3.7.0",
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@playwright/test": "1.58.2"
+  },
+  "type": "module"
+}
