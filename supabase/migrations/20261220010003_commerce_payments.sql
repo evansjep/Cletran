@@ -203,4 +203,6 @@ begin
  update clt.refunds set status='succeeded' where id=rid;
  perform clt.audit_act('refund.complete','refund',rid,rid::text,'','{}','integration');
 end $$;
+-- Explicit object-level closure; per-schema defaults cannot revoke global PUBLIC EXECUTE.
+revoke all on all functions in schema clt,api from public,anon,authenticated,service_role;
 commit;

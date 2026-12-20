@@ -1,4 +1,6 @@
 begin;
+-- Owner-only local fixture activation. Never include this file in a hosted migration.
+update clt.activation_state set mode='synthetic_enabled' where singleton;
 insert into auth.users(id,email,aud,role) values
 ('00000000-0000-4000-8000-000000000001','buyer-a@example.invalid','authenticated','authenticated'),
 ('00000000-0000-4000-8000-000000000002','buyer-b@example.invalid','authenticated','authenticated'),
@@ -6,6 +8,8 @@ insert into auth.users(id,email,aud,role) values
 ('00000000-0000-4000-8000-000000000004','reviewer@example.invalid','authenticated','authenticated');
 insert into clt.profiles(user_id) select id from auth.users where email like '%@example.invalid';
 insert into auth.sessions(id,user_id,created_at,updated_at,not_after) values
+('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000001',now(),now(),now()+interval '1 day'),
+('00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002',now(),now(),now()+interval '1 day'),
 ('00000000-0000-4000-8000-000000000013','00000000-0000-4000-8000-000000000003',now(),now(),now()+interval '1 day'),
 ('00000000-0000-4000-8000-000000000014','00000000-0000-4000-8000-000000000004',now(),now(),now()+interval '1 day');
 insert into clt.staff_roles(user_id,role_code) select '00000000-0000-4000-8000-000000000003',code from clt.roles where code in ('catalogue_editor','catalogue_publisher','pricing_officer','procurement_officer','warehouse_operator','fulfillment_operator','finance_officer');

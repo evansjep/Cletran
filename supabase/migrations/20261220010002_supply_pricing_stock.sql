@@ -151,4 +151,6 @@ begin
  update clt.receipts set disposition=case when accepted then 'accepted' else 'rejected' end where id=receipt_;
  perform clt.audit_act('goods.inspect','receipt',receipt_,receipt_::text,reason_);
 end $$;
+-- Explicit object-level closure; per-schema defaults cannot revoke global PUBLIC EXECUTE.
+revoke all on all functions in schema clt,api from public,anon,authenticated,service_role;
 commit;

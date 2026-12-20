@@ -20,13 +20,14 @@ const make=async(email)=>{
 };
 const emailA="api-a@example.invalid",emailB="api-b@example.invalid",emailBrowser="browser-a@example.invalid";
 const aId=await make(emailA);await make(emailB);await make(emailBrowser);
+const cId=await make("api-c-readonly@example.invalid");
 const user=async(email)=>{
  const c=createClient(url,key,options);
  const login=await c.auth.signInWithPassword({email,password});
  assert.ok(!login.error&&login.data.session,"Local signed login failed");
  return {c,api:c.schema("api"),token:login.data.session.access_token};
 };
-const a=await user(emailA),b=await user(emailB),anon=createClient(url,key,options).schema("api");
+const a=await user(emailA),b=await user(emailB),c=await user("api-c-readonly@example.invalid"),anon=createClient(url,key,options).schema("api");
 async function ok(p){const r=await p;assert.equal(r.error,null,r.error?.message);return r.data;}
 const variant="30000000-0000-4000-8000-000000000001",warehouse="40000000-0000-4000-8000-000000000001";
 assert.equal(await ok(a.api.rpc("ensure_session")),aId);await ok(b.api.rpc("ensure_session"));
@@ -47,10 +48,57 @@ assert.ok((await b.api.rpc("cancel_order",{order_id:order})).error);
 assert.ok((await a.api.from("orders").update({payment_status:"captured"}).eq("id",order)).error);
 assert.ok((await a.c.schema("clt").from("payment_attempts").select("id")).error);
 await ok(a.api.rpc("cancel_order",{order_id:order}));
+// The SQL owner is used only to assemble synthetic organization/fulfillment
+// evidence and toggle the explicit local gate. No hosted project or secret.
+const dsn="postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const uuid=(v)=>{assert.match(v,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);return v;};
+const sql=(statement)=>execFileSync("psql",["-X","-qAt","-v","ON_ERROR_STOP=1",dsn,"-c",statement],{encoding:"utf8"}).trim();
+const org="10000000-0000-4000-8000-000000000099";
+sql("insert into clt.organizations(id,name,status) values ('"+org+"','Synthetic signed org','active'); insert into clt.memberships values ('"+org+"','"+uuid(aId)+"','owner',true);");
+assert.equal((await ok(a.api.from("organizations").select("id").eq("id",org))).length,1);
+assert.equal((await ok(b.api.from("organizations").select("id").eq("id",org))).length,0);
+const cart2=await ok(a.api.rpc("open_cart"));
+await ok(a.api.rpc("set_cart_item",{cart:cart2,variant,quantity:1}));
+const order2=await ok(a.api.rpc("reserve_checkout",{cart:cart2,warehouse,request_key:"synthetic-api-ownership"}));
+const ref=uuid(sql("select reference from clt.payment_attempts where order_id='"+uuid(order2)+"'"));
+const item=uuid(sql("select id from clt.order_items where order_id='"+uuid(order2)+"'"));
+sql("set role service_role; select clt.apply_payment_event('signed-fixture-payment','"+ref+"','success',500000,'NGN');");
+sql("set role authenticated; set request.jwt.claims='{\"sub\":\"00000000-0000-4000-8000-000000000003\",\"role\":\"authenticated\",\"aal\":\"aal2\",\"session_id\":\"00000000-0000-4000-8000-000000000013\"}'; select clt.ship_item('"+item+"',1,'signed-fixture-ship');");
+assert.equal((await ok(a.api.from("ownership").select("id"))).length,1);
+assert.equal((await ok(b.api.from("ownership").select("id"))).length,0);
+const objectPath=uuid(aId)+"/signed-synthetic.pdf";
+await ok(control.storage.from("customer-evidence").upload(objectPath,new Blob(["%PDF-1.4 synthetic fixture"],{type:"application/pdf"})));
+assert.ok(await ok(a.c.storage.from("customer-evidence").download(objectPath)));
+assert.ok((await b.c.storage.from("customer-evidence").download(objectPath)).error,"Other user can read private evidence");
+
+// Real signed direct API calls, including otherwise idempotent commands,
+// must be rejected in READ ONLY mode independently of Next.js.
+sql("update clt.activation_state set mode='read_only' where singleton");
+for(const [name,args] of [["ensure_session",{}],["open_cart",{}],["set_cart_item",{cart:cart2,variant,quantity:1}],["reserve_checkout",{cart:cart2,warehouse,request_key:"synthetic-api-ownership"}],["cancel_order",{order_id:order2}]]){
+ const outcome=await a.api.rpc(name,args);
+ assert.equal(outcome.error?.code,"42501",name+" direct API not denied in read-only");
+}
+assert.equal((await c.api.rpc("ensure_session")).error?.code,"42501");
+assert.equal(sql("select count(*) from clt.profiles where user_id='"+uuid(cId)+"'"),"0");
+assert.equal((await ok(a.api.from("orders").select("id").eq("id",order2))).length,1);
+assert.equal((await ok(anon.from("catalogue").select("sku"))).length,1);
+assert.ok((await a.c.schema("clt").from("activation_state").update({mode:"synthetic_enabled"})).error);
+sql("update clt.activation_state set mode='synthetic_enabled' where singleton");
+console.log("PASS: signed direct API writes blocked in read-only mode, new identity profile not created; authorized catalogue/read preserved.");
+
 const ended=await a.c.auth.signOut({scope:"global"});assert.equal(ended.error,null);
-const revoked=createClient(url,key,{...options,global:{headers:{Authorization:"Bearer "+a.token}}}).schema("api");
+const revokedClient=createClient(url,key,{...options,global:{headers:{Authorization:"Bearer "+a.token}}});
+const revoked=revokedClient.schema("api");
 assert.ok((await revoked.rpc("ensure_session")).error,"Revoked session unexpectedly accepted");
 assert.ok((await revoked.rpc("open_cart")).error,"Revoked session mutation unexpectedly accepted");
+for(const [table,columns] of [["orders","id"],["carts","id"],["cart_items","cart_id"],["order_items","id"],["ownership","id"],["organizations","id"]]){
+ const result=await revoked.from(table).select(columns);
+ assert.equal(result.error,null,"Revoked read error unexpected: "+table);
+ assert.equal(result.data.length,0,"Revoked signed token retained "+table);
+}
+assert.ok((await revokedClient.storage.from("customer-evidence").download(objectPath)).error,"Revoked signed token retained private evidence");
+assert.equal((await ok(revoked.from("catalogue").select("sku"))).length,1);
+console.log("PASS: revoked real signed token denied six private read surfaces and private Storage download; published catalogue survives.");
 console.log("PASS: native signed-session API acceptance; catalogue isolation, cart authorization, idempotent checkout, immutable payment status, cross-user order isolation, cancellation and revocation.");
 assert.ok(process.env.GITHUB_ENV,"CI-only environment contract");
 console.log("::add-mask::"+key);

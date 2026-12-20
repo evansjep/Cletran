@@ -9,7 +9,7 @@ def run(sql, check=True):
     return subprocess.run(["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", DSN, "-c", sql], capture_output=True, text=True, check=check)
 def buyer(n):
     user = f"00000000-0000-4000-8000-00000000000{n}"
-    claims = '{"sub":"' + user + '","role":"authenticated","aal":"aal1"}'
+    claims = '{"sub":"' + user + '","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-00000000001' + str(n) + '"}'
     return run(f"""begin; set local role authenticated; set local request.jwt.claims='{claims}';
 do $$ declare c uuid;begin
  c:=clt.create_cart('NG');perform clt.set_cart_item(c,'30000000-0000-4000-8000-000000000001',4);

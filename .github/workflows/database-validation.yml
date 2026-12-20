@@ -36,6 +36,8 @@ jobs:
         run: |
           # CLI status contains disposable local tokens; do not print the status output.
           supabase start >/tmp/cletran-start.log 2>&1 || { grep -Ei 'error|fail|unsupported|removed|docker|config.toml|SQLSTATE|migration|could not|permission denied|no longer' /tmp/cletran-start.log | tail -30; exit 1; }
+          supabase db reset --local --no-seed
+          psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -c "do \$\$ begin if (select mode from clt.activation_state) is distinct from 'read_only' or exists(select 1 from clt.profiles) then raise exception 'seed_free_guard_failed'; end if; raise notice 'PASS: seed-free installation is read-only without profiles'; end \$\$;"
           supabase db reset --local
           supabase migration list --local
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -c 'select version()'
@@ -44,7 +46,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/transactional.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/edge_cases.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/storage.sql
+          psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/security_activation.sql
           python3 scripts/test_concurrency.py
+          python3 scripts/run_local_maintenance.py
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/performance_smoke.sql
       - name: Reconstruct clean database and repeat tests
         run: |
@@ -52,6 +56,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/transactional.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/edge_cases.sql
           psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/storage.sql
+          psql -X -v ON_ERROR_STOP=1 "$CLETRAN_LOCAL_DSN" -f supabase/tests/security_activation.sql
       - name: Advisor and lint evidence
         run: |
           supabase db lint --local --level error

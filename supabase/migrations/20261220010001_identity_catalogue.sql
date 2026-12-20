@@ -1,6 +1,6 @@
 -- Genesis-004 candidate: private transactional schema; API exposes read views only.
 begin;
-alter default privileges revoke execute on functions from public;
+-- Never change the migration owner's global default function ACL.
 create schema clt;
 create schema api;
 revoke all on schema clt, api from public, anon, authenticated, service_role;
@@ -188,4 +188,6 @@ begin
  perform clt.audit_act('compatibility.review','variant',v,e::text,'',jsonb_build_object('device',d,'feature',feature_,'conclusion',conclusion_));
  return e;
 end $$;
+-- Explicit object-level closure; per-schema defaults cannot revoke global PUBLIC EXECUTE.
+revoke all on all functions in schema clt,api from public,anon,authenticated,service_role;
 commit;
