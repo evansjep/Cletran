@@ -10,8 +10,8 @@ if (root / '.git').exists():
     names = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z'])
     paths = [root / n.decode('utf-8') for n in names.split(b'\0') if n]
 else:
-    paths = [p for p in root.rglob('*') if p.is_file() and '.git' not in p.relative_to(root).parts]
-docs = sorted(p for p in paths if p.name.startswith('CLT-') and p.suffix == '.md'
+    paths = [p for p in root.rglob('*') if p.is_file() and not ({'.git', '__pycache__', '.local'} & set(p.relative_to(root).parts))]
+docs = sorted(p for p in paths if re.fullmatch(r'CLT-\d+\.md', p.name) and p.suffix == '.md'
               and p.relative_to(root).parts[0] == 'docs')
 ids = [int(re.search(r'CLT-(\d+)', p.name).group(1)) for p in docs]
 assert sorted(ids) == list(range(1, 24)), f'Expected one document per CLT id, got {ids}'
@@ -37,7 +37,7 @@ for p in md:
         links += 1
 for p in paths:
     assert p.is_file(), f'Missing tracked file {p}'
-    assert p.suffix in ('.md', '.py', '.yml'), f'Unexpected file {p}'
+    assert p.suffix in ('.md', '.py', '.yml') or p.name == '.gitignore' or (p.relative_to(root).parts[0] == 'supabase' and p.suffix in ('.sql', '.toml')), f'Unexpected file {p}'
     assert not re.search(r'(?i)(private-annex|catalogue\.csv|finance-model|\.env|\.pem|\.key)$',p.name),f'Restricted filename {p}'
 for p in [root/'AGENTS.md',root/'SECURITY.md',root/'CONTRIBUTING.md',root/'CODE_OF_CONDUCT.md']:
     assert p in paths
