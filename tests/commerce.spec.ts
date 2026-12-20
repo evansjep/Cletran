@@ -113,3 +113,18 @@ test("disconnected comparison and admin fail closed",async({page})=>{
  await page.goto("/shop/compare?items=invalid");await expect(page.getByRole("status")).toContainText("Comparison unavailable");
  await page.goto("/admin");await expect(page).toHaveURL(/\/login\?notice=local-only/);
 });
+
+test("native care request submission is owned and does not promise approval",async({page})=>{
+ test.skip(!native,"Requires isolated synthetic care account");
+ await page.goto("/login");await page.getByLabel("Email").fill("care-browser@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");await page.getByRole("button",{name:"Sign in",exact:true}).click();
+ await page.getByRole("link",{name:"Care and return records"}).click();
+ await page.getByLabel("Case type").selectOption("technical");
+ await page.getByLabel("Issue description").fill("Synthetic browser support request");
+ await page.getByRole("button",{name:"Submit development case"}).click();
+ await expect(page.getByText("Development request recorded.")).toBeVisible();
+ await expect(page.getByText("technical · open",{exact:true})).toBeVisible();
+ await page.getByLabel("Return reason").fill("Synthetic over-quantity attempt");
+ await page.getByRole("button",{name:"Submit development return"}).click();
+ await expect(page.getByRole("alert").filter({hasText:"Request could not be recorded"})).toBeVisible();
+ await page.goto("/admin/operations");await expect(page.getByRole("heading",{name:"Operations unavailable"})).toBeVisible();
+});
