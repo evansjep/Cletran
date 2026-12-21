@@ -49,8 +49,9 @@ set local role authenticated;
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000013"}';
 select pg_temp.reject_(format('select clt.ship_item(%L,1,''ship-a'')',:'item'),'42501');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000013"}';
-select clt.ship_item(:'item',1,'ship-a') as ship \gset
-select pg_temp.check_(clt.ship_item(:'item',1,'ship-a')=:'ship','same shipment retry');
+select (api.submit_expansion_operation('fulfillment.dispatch','11111111-0000-4000-8000-000000000003',jsonb_build_object('subject',:'item','qty',1,'reason','Synthetic dispatch')))->>'id' as ship \gset
+select pg_temp.check_((api.submit_expansion_operation('fulfillment.dispatch','11111111-0000-4000-8000-000000000003',jsonb_build_object('subject',:'item','qty',1,'reason','Synthetic dispatch')))->>'id'=:'ship','same shipment retry');
+select pg_temp.reject_(format('select clt.ship_item(%L,1,''ship-a'')',:'item'),'42501');
 -- The legacy arbitrary refund command is internal only. Keep domain-level
 -- limits exercised as the disposable SQL owner with synthetic actor claims.
 select pg_temp.reject_(format('select clt.request_refund(%L,100000,''refund-a'',''Synthetic review'')',:'ord'),'42501');
