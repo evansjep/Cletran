@@ -85,3 +85,5 @@ Security remediation candidate: [CLT-APP-002](docs/architecture/application/CLT-
 Progressive local commerce and recovery candidate: [CLT-APP-003](docs/architecture/application/CLT-APP-003.md) records Genesis-005E–005I scoped recovery rehearsal, paginated discovery, device evidence, itemized order records and warranty ownership. Hosted preflight gates are not waived.
 
 Advanced isolated commerce candidate: [CLT-APP-004](docs/architecture/application/CLT-APP-004.md) describes the isolated Genesis-005J–005AC continuation: evidence-led comparison, care, identity governance, procurement, synthetic catalogue, warehouse access, fulfillment and organization quote drafts. Eleven ordered migration candidates remain isolated from the hosted project.
+
+Commercial launch readiness candidate: [CLT-APP-005](docs/architecture/application/CLT-APP-005.md) adds fail-closed synthetic catalogue review diagnostics and maker/checker control visibility for 005AD. Actual source, media, compatibility and commercial evidence gates remain outstanding; publication is locked.

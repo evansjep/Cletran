@@ -45,6 +45,7 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await page.goto("/admin/expansion");
  await expect(page.getByRole("heading",{name:"Catalogue, access & fulfillment."})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Catalogue evidence"})).toBeVisible();
+ await expect(page.getByText("Publication blocked.",{exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Governed warehouse access"})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Create synthetic product draft"})).toBeVisible();
  await expect(page.getByRole("combobox",{name:"Category",exact:true})).toBeVisible();
@@ -58,6 +59,18 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await page.getByRole("button",{name:"Create synthetic product draft"}).click();
  await expect(page.getByRole("status")).toContainText("Development operation recorded");
  await expect(page.getByRole("heading",{name:"Synthetic browser catalogue"})).toBeVisible();
+ const browserIntake=page.getByRole("heading",{name:"Synthetic browser catalogue"}).locator("..");
+ await expect(browserIntake.getByText(/listed required specifications missing or invalid/)).toBeVisible();
+ await expect(browserIntake.getByRole("button",{name:"Submit for evidence review"})).toHaveCount(0);
+ await browserIntake.getByLabel("Specification value").fill("30");
+ await browserIntake.getByLabel("Synthetic evidence reference").fill("synthetic-browser-spec");
+ await browserIntake.getByLabel("Reason",{exact:true}).fill("Synthetic specification");
+ await browserIntake.getByRole("button",{name:"Save specification"}).click();
+ await expect(browserIntake.getByText(/listed required specifications have values of the expected type/)).toBeVisible();
+ await browserIntake.getByLabel("Reason",{exact:true}).last().fill("Synthetic submission");
+ await browserIntake.getByRole("button",{name:"Submit for evidence review"}).click();
+ await expect(browserIntake.getByText("An authorized reviewer other than the maker is required.")).toBeVisible();
+ await expect(browserIntake.getByRole("button",{name:"Approve reviewed draft"})).toHaveCount(0);
  await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
  await login();await expect(page.getByLabel("Authenticator",{exact:true})).toBeVisible();
  if(Math.floor(Date.now()/30000)===firstStep||Date.now()%30000>25000)await pause(31000-Date.now()%30000);
