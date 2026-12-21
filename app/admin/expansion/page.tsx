@@ -4,6 +4,7 @@ import type {ReactNode} from "react";
 import {requireSession} from "@/lib/session";
 import {submitExpansion} from "@/app/expansion-actions";
 import {bounded,record,val,type Row} from "@/lib/expansion-read";
+import {catalogueReadiness} from "@/lib/catalogue-readiness";
 export const dynamic="force-dynamic";
 function Command({operation,subject,label,children}:{operation:string;subject?:string;label:string;children?:ReactNode}){
  return <form className="operation-form" action={submitExpansion}><input type="hidden" name="operation" value={operation}/><input type="hidden" name="request_key" value={randomUUID()}/>{subject&&<input type="hidden" name="subject" value={subject}/>} {children}<label>Reason<textarea name="reason" maxLength={1000} rows={2} required/></label><button className="button outline">{label}</button></form>;
@@ -18,12 +19,24 @@ export default async function Expansion({searchParams}:{searchParams:Promise<{no
  const d=q.error?null:record(q.data),cap=c.error?null:record(c.data),institutional=i.error?null:record(i.data),can=(key:string)=>cap?.[key]===true;
  if(!d||!cap)return <section className="wrap section"><h1>Expanded operations unavailable</h1><p>Live verified staff access and specific permissions are required.</p><Link href="/account/security">Account security</Link></section>;
  const list=(key:string,fields:string[],max=30)=>bounded(d[key],fields,max);
- const intakes=list("intakes",["id","name","status","variant","sku"]),specs=list("specs",["variant","code","value_kind"],90);
+ const readiness=catalogueReadiness(d.intakes,d.specs,cap);
  return <section className="wrap section"><Link href="/admin">← Operations overview</Link><h1>Catalogue, access & fulfillment.</h1><p>Isolated synthetic development. Publication, external dispatch, commercial checkout and supplier contracts remain disabled.</p>
  {notice==="recorded"&&<p role="status">Development operation recorded.</p>}{notice==="failed"&&<p role="alert">Operation rejected or unavailable. Check authorization and record state.</p>}
  <div className="account-grid">
  {(can("catalogue_submit")||can("catalogue_review"))&&<section className="panel"><h2>Catalogue evidence</h2>{can("catalogue_submit")&&<Command operation="catalogue.draft" label="Create synthetic product draft"><Options items={list("categories",["id","name"])} name="category" label="Category" display="name"/><Options items={list("brands",["id","name"])} name="brand" label="Brand" display="name"/><Options items={list("warranties",["id","issuer_kind","term_days"])} name="warranty" label="Warranty" display="issuer_kind"/><label>Product name<input name="name" placeholder="Synthetic accessory" required maxLength={120}/></label><label>SKU<input name="sku" placeholder="SYNTHETIC-ACCESSORY" required maxLength={58}/></label><Evidence/></Command>}
- {!intakes.length&&<p>No governed drafts.</p>}{intakes.map(r=><div key={val(r,"id")}><h3>{val(r,"name")}</h3><p>{val(r,"sku")} · {val(r,"status")}</p>{specs.filter(s=>s.variant===r.variant).map(s=><div key={val(s,"code")}><p>{val(s,"code")} ({val(s,"value_kind")}): {val(s,"value")||"Missing"}</p>{can("catalogue_submit")&&r.made_by_you===true&&r.status==="draft"&&<Command operation="catalogue.spec" subject={val(r,"variant")} label="Save specification"><input type="hidden" name="code" value={val(s,"code")}/><label>Specification value<input name="value" required maxLength={250}/></label><Evidence/></Command>}</div>)}{can("catalogue_submit")&&r.made_by_you===true&&r.status==="draft"&&<Command operation="catalogue.submit" subject={val(r,"id")} label="Submit for evidence review"/>}{can("catalogue_review")&&r.made_by_you===false&&r.status==="under_review"&&<Command operation="catalogue.review" subject={val(r,"id")} label="Approve reviewed draft"><Evidence/></Command>}</div>)}</section>}
+ <p><strong>Publication blocked.</strong> Synthetic approval is not supplier qualification, product verification, media rights, compatibility validation or permission to sell.</p>
+ {!readiness?<p>Catalogue review information is unavailable or inconsistent. Review controls withheld.</p>:<>
+ {readiness.truncated&&<p>Bounded view: more records or specifications exist beyond this page. This is not a complete catalogue assessment.</p>}
+ {!readiness.rows.length&&<p>No governed drafts.</p>}
+ {readiness.rows.map(({intake:r,specs,specificationMessage,reviewMessage,action})=><div key={r.id}>
+  <h3>{r.name}</h3><p>{r.sku} · {r.status.replaceAll("_"," ")}</p>
+  <p>{specificationMessage}</p><p>{reviewMessage}</p>
+  {specs.map(s=><div key={s.code}><p>{s.code} ({s.kind}): {s.value??"Missing"}</p>
+   {can("catalogue_submit")&&r.madeByYou&&r.status==="draft"&&<Command operation="catalogue.spec" subject={r.variant} label="Save specification"><input type="hidden" name="code" value={s.code}/><label>Specification value<input name="value" required maxLength={250}/></label><Evidence/></Command>}
+  </div>)}
+  {action==="submit"&&<Command operation="catalogue.submit" subject={r.id} label="Submit for evidence review"/>}
+  {action==="review"&&<Command operation="catalogue.review" subject={r.id} label="Approve reviewed draft"><Evidence/></Command>}
+ </div>)}</>}</section>}
  {can("roles_manage")&&<section className="panel"><h2>Governed warehouse access</h2><Command operation="warehouse.propose" label="Propose warehouse assignment"><Options items={list("governed_staff",["id"])} name="subject" label="Governed staff ID" display="id"/><Options items={list("locations",["id","name"])} name="warehouse" label="Warehouse" display="name"/><Evidence/></Command>
  {list("warehouse_requests",["id","user_id","warehouse","status"]).map(r=><div key={val(r,"id")}><p>{val(r,"user_id")} · {val(r,"warehouse")} · {val(r,"status")}</p>{r.status==="pending"&&<>{r.made_by_you===false&&<Command operation="warehouse.approve" subject={val(r,"id")} label="Approve warehouse assignment"/>}<Command operation="warehouse.cancel" subject={val(r,"id")} label="Cancel or reject assignment"/></>}</div>)}
  {list("assignments",["id","warehouse_id","warehouse"]).map(r=><div key={val(r,"id")+val(r,"warehouse_id")}><p>{val(r,"id")} · {val(r,"warehouse")}</p><Command operation="warehouse.revoke" subject={val(r,"id")} label="Revoke warehouse access"><input type="hidden" name="warehouse" value={val(r,"warehouse_id")}/></Command></div>)}
