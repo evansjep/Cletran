@@ -49,14 +49,23 @@ set local role authenticated;
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1","session_id":"00000000-0000-4000-8000-000000000013"}';
 select pg_temp.reject_(format('select clt.ship_item(%L,1,''ship-a'')',:'item'),'42501');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000013"}';
-select clt.ship_item(:'item',1,'ship-a') as ship \gset
-select pg_temp.check_(clt.ship_item(:'item',1,'ship-a')=:'ship','same shipment retry');
+select (api.submit_expansion_operation('fulfillment.dispatch','11111111-0000-4000-8000-000000000003',jsonb_build_object('subject',:'item','qty',1,'reason','Synthetic dispatch')))->>'id' as ship \gset
+select pg_temp.check_((api.submit_expansion_operation('fulfillment.dispatch','11111111-0000-4000-8000-000000000003',jsonb_build_object('subject',:'item','qty',1,'reason','Synthetic dispatch')))->>'id'=:'ship','same shipment retry');
+select pg_temp.reject_(format('select clt.ship_item(%L,1,''ship-a'')',:'item'),'42501');
+-- The legacy arbitrary refund command is internal only. Keep domain-level
+-- limits exercised as the disposable SQL owner with synthetic actor claims.
+select pg_temp.reject_(format('select clt.request_refund(%L,100000,''refund-a'',''Synthetic review'')',:'ord'),'42501');
+reset role;
 select clt.request_refund(:'ord',100000,'refund-a','Synthetic review') as refund \gset
 select pg_temp.reject_(format('select clt.request_refund(%L,1000000,''refund-b'',''excess'')',:'ord'),'refund_limit');
 select pg_temp.reject_(format('select clt.approve_refund(%L)',:'refund'),'42501');
+set local role authenticated;
 select clt.po_transition('50000000-0000-4000-8000-000000000002','submitted','test');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000014"}';
+select pg_temp.reject_(format('select clt.approve_refund(%L)',:'refund'),'42501');
+reset role;
 select clt.approve_refund(:'refund');
+set local role authenticated;
 select clt.po_transition('50000000-0000-4000-8000-000000000002','approved','test');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000013"}';
 select clt.po_transition('50000000-0000-4000-8000-000000000002','ordered','test');
@@ -90,9 +99,11 @@ reset role;
 select pg_temp.check_((select status='cancelled' and payment_status='captured_exception' from clt.orders where id=:'ord2'),'late capture no fulfillment');
 set local role authenticated;
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000013"}';
-select clt.receive_return(:'ret');
+select pg_temp.reject_(format('select clt.receive_return(%L)',:'ret'),'42501');
+select api.submit_institutional_operation('return.receive',gen_random_uuid(),jsonb_build_object('subject',:'ret','reason','Synthetic receipt'));
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2","session_id":"00000000-0000-4000-8000-000000000014"}';
-select clt.inspect_return(:'ret',false,'synthetic damaged return');
+select pg_temp.reject_(format('select clt.inspect_return(%L,false,''synthetic damaged return'')',:'ret'),'42501');
+select api.submit_institutional_operation('return.inspect',gen_random_uuid(),jsonb_build_object('subject',:'ret','target','rejected','reason','Synthetic damaged return'));
 reset role;
 select pg_temp.check_((select damaged=1 and quarantined=0 from clt.stock_balances),'damaged return excluded from sellable stock');
 set local role authenticated;
@@ -111,7 +122,8 @@ set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003","rol
 select pg_temp.check_(clt.record_simulated_settlement(:'ord','bad-settlement','NGN',1,0,1)='exception','settlement mismatch recorded');
 select pg_temp.check_(clt.record_simulated_settlement(:'ord','good-settlement','NGN',900000,15000,885000)='matched','settlement after partial refund matched');
 select pg_temp.check_(clt.record_simulated_settlement(:'ord','good-settlement','NGN',900000,15000,885000)='matched','settlement retry');
-select clt.create_purchase_order('50000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','NGN','[{"variant_id":"30000000-0000-4000-8000-000000000001","qty":1,"unit_minor":200000}]') as draft_po \gset
+select pg_temp.check_(not has_function_privilege('authenticated','clt.create_purchase_order(uuid,uuid,text,jsonb)','execute'),'direct draft command denied');
+select (api.submit_institutional_operation('procurement.draft',gen_random_uuid(),jsonb_build_object('supplier','50000000-0000-4000-8000-000000000001','warehouse','40000000-0000-4000-8000-000000000001','variant','30000000-0000-4000-8000-000000000001','qty',1,'unit_minor','200000','reason','Synthetic draft'))->>'id') as draft_po \gset
 reset role;
 select pg_temp.check_((select count(*)=1 from clt.po_lines where po_id=:'draft_po'),'draft PO with validated line');
 select pg_temp.check_((select count(*)=2 from clt.postings where source_key like 'settlement-%'),'one settlement net/fee posting pair each');
@@ -135,3 +147,4 @@ select pg_temp.check_((select count(*)=0 from information_schema.role_table_gran
 select pg_temp.reject_('update clt.stock_movements set reason=''tamper''','55000');
 select pg_temp.reject_('insert into clt.stock_balances(warehouse_id,variant_id,on_hand,reserved) values(''40000000-0000-4000-8000-000000000001'',''30000000-0000-4000-8000-000000000002'',0,1)','23514');
 rollback;
+

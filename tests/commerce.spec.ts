@@ -128,3 +128,16 @@ test("native care request submission is owned and does not promise approval",asy
  await expect(page.getByRole("alert").filter({hasText:"Request could not be recorded"})).toBeVisible();
  await page.goto("/admin/operations");await expect(page.getByRole("heading",{name:"Operations unavailable"})).toBeVisible();
 });
+
+test("native organization buyer requests quote without checkout",async({page})=>{
+ test.skip(!native,"Requires local synthetic organization membership");
+ await page.goto("/login");await page.getByLabel("Email").fill("business-browser@example.invalid");await page.getByLabel("Password").fill("SyntheticAcceptance-Local-Only-2026!");
+ await page.getByRole("button",{name:"Sign in",exact:true}).click();await expect(page.getByRole("heading",{name:"My Cletran."})).toBeVisible();await page.goto("/account/business");
+ await expect(page.getByRole("heading",{name:"Business quotations."})).toBeVisible();
+ await page.getByRole("combobox",{name:"Organization",exact:true}).selectOption({label:"Synthetic signed org"});await page.getByRole("combobox",{name:"Product",exact:true}).selectOption({value:"30000000-0000-4000-8000-000000000001"});
+ await page.getByLabel("Quantity").fill("3");await page.getByLabel("Reason").fill("Synthetic browser quote request");
+ await page.getByRole("button",{name:"Request quote"}).click();await expect(page.getByRole("status")).toContainText("Development operation recorded.");
+ await expect(page.getByText("TEST-CHARGER · Quantity 3 · requested",{exact:true})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Create organization cart draft"})).toHaveCount(0);
+ await page.goto("/admin/expansion");await expect(page.getByRole("heading",{name:"Expanded operations unavailable"})).toBeVisible();
+});
