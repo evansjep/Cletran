@@ -18,7 +18,8 @@ test("source and media references are synthetic and cannot include device or ext
 test("compatibility requires an exact device and recognized feature and synthetic claim",()=>{
  const compatible={...source,kind:"compatibility",claim:"compatible",device,feature:"charging"};
  assert.ok(command("evidence.create",compatible));
- for(const patch of [{device:""},{feature:"all"},{claim:"certified"},{reason:"real reason"}])assert.equal(command("evidence.create",{...compatible,...patch}),null);
+ const invalidPatches:Record<string,string>[]=[{device:""},{feature:"all"},{claim:"certified"},{reason:"real reason"}];
+ for(const patch of invalidPatches)assert.equal(command("evidence.create",{...compatible,...patch}),null);
  assert.ok(command("evidence.review",{subject:id,decision:"rejected"}));
  assert.equal(command("evidence.review",{subject:id,decision:"paid"}),null);
  assert.ok(command("evidence.revoke",{subject:id}));
