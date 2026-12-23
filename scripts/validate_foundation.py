@@ -52,8 +52,9 @@ for p in data_docs:
     assert p.relative_to(root).as_posix() in readme
     assert len(content.split())>=145
 migrations=sorted(p for p in paths if p.parent==root/'supabase'/'migrations')
-assert len(migrations)==11
-assert migrations[-1].name=='20261220195412_catalogue_fulfillment_business_operations.sql'
+assert len(migrations)==12
+assert migrations[-2].name=='20261220195412_catalogue_fulfillment_business_operations.sql'
+assert migrations[-1].name=='20261223012441_catalogue_evidence_governance.sql'
 assert all(not re.search(r"(?im)^\s*alter default privileges\s+(?:for role \w+ )?(?:grant|revoke)",p.read_text()) for p in migrations), "Global default ACL changes forbidden"
 assert all(re.fullmatch(r'\d{14}_[a-z_]+\.sql',p.name) for p in migrations)
 assert all(p.read_text().strip().lower().endswith('commit;') for p in migrations)

@@ -141,3 +141,22 @@ test("native organization buyer requests quote without checkout",async({page})=>
  await expect(page.getByRole("button",{name:"Create organization cart draft"})).toHaveCount(0);
  await page.goto("/admin/expansion");await expect(page.getByRole("heading",{name:"Expanded operations unavailable"})).toBeVisible();
 });
+
+test("repository route access, navigation landmarks and keyboard affordances",async({page})=>{
+ // Public and unavailable routes must remain readable without account or mutation.
+ await page.setViewportSize({width:390,height:844});
+ for(const route of ["/","/shop","/login","/signup"]){
+  await page.goto(route);await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ }
+ await page.goto("/");
+ await page.keyboard.press("Tab");
+ await expect(page.getByRole("link",{name:"Skip to content"})).toBeFocused();
+ await page.keyboard.press("Enter");
+ expect(await page.evaluate(()=>document.activeElement?.id==="main"||location.hash==="#main")).toBeTruthy();
+ for(const route of ["/cart","/account","/account/business","/account/care","/account/security","/admin","/admin/operations","/admin/governance","/admin/expansion","/admin/evidence","/admin/reconciliation"]){
+  await page.goto(route);await expect(page).toHaveURL(/\/login\?notice=(local-only|sign-in)/);
+ }
+});
