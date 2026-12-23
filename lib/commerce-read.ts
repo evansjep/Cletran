@@ -34,3 +34,15 @@ export function compatibilityExplanation(value:string|null){
  default:return "There is insufficient verified evidence for this feature. Do not infer support.";
  }
 }
+export const COMPATIBILITY_STATES=["verified_compatible","limitations","incompatible","unverified"] as const;
+export type CompatibilityState=typeof COMPATIBILITY_STATES[number];
+/** Match the exact requested sequence; missing, extra, duplicate or reordered data is unavailable. */
+export function decodeCompatibilityBatch(raw:unknown,requested:string[]):CompatibilityState[]|null{
+ if(!requested.length||requested.length>12||requested.some(id=>!uuidPattern.test(id))||new Set(requested.map(id=>id.toLowerCase())).size!==requested.length||!Array.isArray(raw)||raw.length!==requested.length)return null;
+ const states:CompatibilityState[]=[];
+ for(let i=0;i<raw.length;i++){
+  const r=raw[i];if(!r||typeof r!=="object"||typeof r.variant!=="string"||r.variant.toLowerCase()!==requested[i].toLowerCase()||!(COMPATIBILITY_STATES as readonly unknown[]).includes(r.state))return null;
+  states.push(r.state as CompatibilityState);
+ }
+ return states;
+}

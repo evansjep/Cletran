@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { settings } from "./config";
 import { formatMinorNGN } from "./amounts";
 import { PAGE_SIZE,MAX_PAGE,likePattern,pageBounds,type Search } from "./catalogue-query";
-import {validSpecification,type Specification,type Feature} from "./commerce-read";
+import {validSpecification,decodeCompatibilityBatch,type Specification,type Feature} from "./commerce-read";
 export type Product = {product_id:string;name:string;slug:string;category_id:string;variant_id:string;sku:string;variant_name:string;market:string;currency:string;amount_minor:number;tax_bps:number};
 export type Device={id:string;model:string;region:string};
 export type ReadResult<T>={data:T; state:"ready"|"unconfigured"|"unavailable"};
@@ -63,6 +63,15 @@ export async function compatibility(variant:string,device:string,feature:Feature
   const {data,error}=await db.rpc("compatibility",{variant,device,feature});
   return error||typeof data!=="string"||!Object.hasOwn(compatibilityLabels,data)?null:data as Compatibility;
  }catch{return null}
+}
+export async function compatibilityBatch(variants:string[],device:string,feature:Feature="charging"):Promise<(Compatibility|null)[]>{
+ const unavailable=()=>variants.map(()=>null);
+ const db=client();
+ if(!db||!variants.length||variants.length>12||!uuid(device)||variants.some(id=>!uuid(id))||new Set(variants.map(id=>id.toLowerCase())).size!==variants.length)return unavailable();
+ try{
+  const {data,error}=await db.rpc("compatibility_batch",{variants,device,feature});
+  return error?unavailable():decodeCompatibilityBatch(data,variants)??unavailable();
+ }catch{return unavailable()}
 }
 export function uuid(s:string){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)}
 export const money=formatMinorNGN;

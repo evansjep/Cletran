@@ -71,6 +71,17 @@ test("real signed authenticator enrollment and subsequent staff step-up",async({
  await browserIntake.getByRole("button",{name:"Submit for evidence review"}).click();
  await expect(browserIntake.getByText("An authorized reviewer other than the maker is required.")).toBeVisible();
  await expect(browserIntake.getByRole("button",{name:"Approve reviewed draft"})).toHaveCount(0);
+ await page.getByRole("link",{name:"Open private evidence register"}).click();
+ await expect(page.getByRole("heading",{name:"Catalogue evidence register."})).toBeVisible();
+ const sourceForm=page.getByRole("group",{name:"Source",exact:true});
+ await sourceForm.getByLabel("Variant").selectOption({label:"SYNTHETIC-BROWSER-TEST"});
+ await sourceForm.getByLabel("Synthetic evidence reference").fill("synthetic-browser-source");
+ await sourceForm.getByLabel("Synthetic reason reference").fill("synthetic-browser-review");
+ await sourceForm.getByRole("button",{name:"Record source version"}).click();
+ await expect(page.getByRole("status")).toContainText("Synthetic evidence operation recorded.");
+ await expect(page.getByRole("heading",{name:"SYNTHETIC-BROWSER-TEST · Source"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Record review"})).toHaveCount(0);
+ for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await page.goto("/account");await page.getByRole("button",{name:"Sign out"}).click();
  await login();await expect(page.getByLabel("Authenticator",{exact:true})).toBeVisible();
  if(Math.floor(Date.now()/30000)===firstStep||Date.now()%30000>25000)await pause(31000-Date.now()%30000);
